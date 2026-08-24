@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.local
+dist/
+.firebase/
+.firebaserc
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+design-*.png
+design-qa.md
+*.service-account.json
+service-account*.json

@@ -1,0 +1,98 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function playerPath() {
+      return /databases/$(database)/documents/games/click-year/players/$(request.auth.uid);
+    }
+
+    match /games/click-year {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'totalClicks', 'byMonth', 'byDay', 'byHour', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.totalClicks >= 1
+        && request.resource.data.totalClicks <= 250
+        && request.resource.data.updatedAt == request.time
+        && existsAfter(playerPath())
+        && getAfter(playerPath()).data.lastFlushAt == request.time;
+
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'totalClicks', 'byMonth', 'byDay', 'byHour', 'updatedAt'
+        ])
+        && request.resource.data.totalClicks > resource.data.totalClicks
+        && request.resource.data.totalClicks <= resource.data.totalClicks + 250
+        && request.resource.data.updatedAt == request.time
+        && existsAfter(playerPath())
+        && getAfter(playerPath()).data.lastFlushAt == request.time;
+
+      match /missions/{missionKey} {
+        allow read: if true;
+
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['clicks', 'createdAt', 'updatedAt'])
+          && request.resource.data.clicks >= 1
+          && request.resource.data.clicks <= 250
+          && request.resource.data.updatedAt == request.time
+          && existsAfter(playerPath())
+          && getAfter(playerPath()).data.lastFlushAt == request.time;
+
+        allow update: if signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clicks', 'updatedAt'])
+          && request.resource.data.clicks > resource.data.clicks
+          && request.resource.data.clicks <= resource.data.clicks + 250
+          && request.resource.data.updatedAt == request.time
+          && existsAfter(playerPath())
+          && getAfter(playerPath()).data.lastFlushAt == request.time;
+      }
+
+      match /players/{userId} {
+        allow read: if false;
+
+        allow create: if signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['lastFlushAt', 'lastBatch', 'acceptedClicks'])
+          && request.resource.data.lastFlushAt == request.time
+          && request.resource.data.lastBatch >= 1
+          && request.resource.data.lastBatch <= 250
+          && request.resource.data.acceptedClicks == request.resource.data.lastBatch;
+
+        allow update: if signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastFlushAt', 'lastBatch', 'acceptedClicks'])
+          && request.resource.data.lastFlushAt == request.time
+          && request.resource.data.lastBatch >= 1
+          && request.resource.data.lastBatch <= 250
+          && request.resource.data.acceptedClicks == resource.data.acceptedClicks + request.resource.data.lastBatch
+          && request.time - resource.data.lastFlushAt >= duration.value(5, 's');
+      }
+    }
+
+    match /settings/announcement {
+      allow read: if true;
+    }
+
+    match /updates/{updateId} {
+      allow read: if true;
+    }
+
+    match /presence/{userId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['lastSeen'])
+        && request.resource.data.lastSeen == request.time;
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen'])
+        && request.resource.data.lastSeen == request.time;
+    }
+  }
+}

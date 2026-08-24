@@ -1,0 +1,33 @@
+{
+  "name": "click-year-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Click do Ano — jogo global e laboratório local de cliques.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "preview": "vite preview",
+    "start": "firebase emulators:start --only hosting,firestore",
+    "deploy": "npm run build && firebase deploy",
+    "announce": "node scripts/admin.mjs announcement",
+    "publish:update": "node scripts/admin.mjs update"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "firebase": "^12.1.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "@vitejs/plugin-react": "^5.0.2",
+    "firebase-admin": "^14.3.0",
+    "typescript": "^5.8.3",
+    "vite": "^7.1.3",
+    "vitest": "^4.1.11"
+  }
+}
