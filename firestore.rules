@@ -33,6 +33,32 @@ service cloud.firestore {
         && existsAfter(playerPath())
         && getAfter(playerPath()).data.lastFlushAt == request.time;
 
+      match /years/{yearKey} {
+        allow read: if true;
+
+        allow create: if signedIn()
+          && yearKey.matches('20[0-9][0-9]')
+          && request.resource.data.keys().hasOnly([
+            'totalClicks', 'byMonth', 'byDay', 'byHour', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.totalClicks >= 1
+          && request.resource.data.totalClicks <= 250
+          && request.resource.data.updatedAt == request.time
+          && existsAfter(playerPath())
+          && getAfter(playerPath()).data.lastFlushAt == request.time;
+
+        allow update: if signedIn()
+          && yearKey.matches('20[0-9][0-9]')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'totalClicks', 'byMonth', 'byDay', 'byHour', 'updatedAt'
+          ])
+          && request.resource.data.totalClicks > resource.data.totalClicks
+          && request.resource.data.totalClicks <= resource.data.totalClicks + 250
+          && request.resource.data.updatedAt == request.time
+          && existsAfter(playerPath())
+          && getAfter(playerPath()).data.lastFlushAt == request.time;
+      }
+
       match /missions/{missionKey} {
         allow read: if true;
 

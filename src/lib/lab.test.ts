@@ -6,11 +6,15 @@ import {
   canRebirth,
   chooseSpecialization,
   createLabState,
+  dailyContracts,
   generatorCost,
   generatorMilestoneMultiplier,
   generators,
   getContractWindow,
   productionPerSecond,
+  rebirthLab,
+  rebirthTarget,
+  research,
   tapLab,
   tapValue,
   tickLab,
@@ -43,6 +47,8 @@ describe("Click Lab", () => {
     expect(generatorMilestoneMultiplier(25)).toBe(4);
     expect(generatorMilestoneMultiplier(50)).toBe(12);
     expect(generatorMilestoneMultiplier(100)).toBe(36);
+    expect(generators).toHaveLength(12);
+    expect(research).toHaveLength(12);
     expect(achievements).toHaveLength(50);
   });
 
@@ -52,6 +58,20 @@ describe("Click Lab", () => {
     expect(morning.endsAt - new Date(2026, 7, 24, 0, 0).getTime()).toBe(12 * 60 * 60 * 1_000);
     expect(afternoon.endsAt - new Date(2026, 7, 24, 12, 0).getTime()).toBe(12 * 60 * 60 * 1_000);
     expect(morning.key).not.toBe(afternoon.key);
+    expect(dailyContracts(createLabState(), new Date(2026, 7, 24, 8, 30).getTime())).toHaveLength(15);
+  });
+
+  it("preserva pesquisas de Núcleo ao renascer", () => {
+    const state = createLabState();
+    state.runGenerated = rebirthTarget;
+    state.totalGenerated = rebirthTarget;
+    state.cores = 4;
+    state.research.focus = true;
+    state.research.blueprint = true;
+    const reborn = rebirthLab(state);
+    expect(reborn.research.focus).toBe(false);
+    expect(reborn.research.blueprint).toBe(true);
+    expect(reborn.crystals).toBe(25_000);
   });
 
   it("permite concluir o primeiro ciclo em uma sessão ativa de 1 a 2 horas", () => {

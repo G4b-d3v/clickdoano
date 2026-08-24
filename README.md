@@ -1,6 +1,6 @@
 # Click do Ano
 
-O Click do Ano reúne duas experiências independentes: um placar público que recebe cliques até a virada do ano e o Click Lab, um jogo incremental individual salvo no navegador.
+O Click do Ano reúne duas experiências independentes: um placar público anual com arquivo mensal permanente e o Click Lab, um jogo incremental individual salvo no navegador.
 
 O projeto utiliza React, TypeScript, Vite e Firebase. A versão pública está disponível em [clickdoano.web.app](https://clickdoano.web.app/).
 
@@ -18,24 +18,26 @@ O projeto utiliza React, TypeScript, Vite e Firebase. A versão pública está d
 
 ### Placar público
 
-O botão responde imediatamente e envia os cliques aceitos ao Firestore em lotes de até 250 a cada cinco segundos. A autenticação é anônima e o placar exibe somente dados agregados.
+O botão responde imediatamente e envia os cliques aceitos ao Firestore em lotes de até 250 a cada cinco segundos. A autenticação é anônima e o placar exibe somente dados agregados. A contagem visível recomeça a cada ano; documentos anuais separados preservam os totais mensais, diários e horários sem concentrar todo o arquivo em um único registro.
 
 O limite local é adaptativo: ritmos irregulares recebem até 50 cliques por segundo; sequências quase idênticas por várias amostras recebem temporariamente 12 cliques por segundo. A classificação usa apenas intervalos mantidos na memória da página. Ela reduz abuso casual, mas não substitui validação autoritativa em um backend dedicado.
 
 ### Click Lab
 
-O progresso é versionado no `localStorage` e pode ser exportado ou importado. A primeira rodada foi calibrada por simulação para durar aproximadamente 68 minutos em uma estratégia ativa e eficiente, dentro da meta de uma a duas horas para uma pessoa jogando normalmente.
+O progresso é versionado no `localStorage` e pode ser exportado ou importado. A primeira rodada é verificada por simulação para permanecer entre uma e duas horas em uma estratégia ativa e eficiente.
 
 O ciclo inclui:
 
-- oito módulos com funções e valores de produção explícitos;
+- 12 módulos com funções e valores de produção explícitos, incluindo quatro famílias pós-renascimento;
 - marcos de nível em 10, 25, 50 e 100;
 - precisão manual e Sobrecarga temporária;
 - especialização em coleta ou automação;
-- pesquisa de rodada e pesquisa permanente;
-- contratos renovados a cada 12 horas;
+- 12 pesquisas de rodada e permanentes;
+- 15 contratos renovados a cada 12 horas;
 - 50 conquistas e seis marcos de orientação;
 - renascimento após 5 bilhões de cargas produzidas na rodada.
+
+O briefing completo da identidade visual está em `docs/BRIEF-LOGOMARCA.md`.
 
 ## Desenvolvimento
 

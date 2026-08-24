@@ -24,25 +24,43 @@ function asDate(value: unknown): Date | undefined {
   return value instanceof Timestamp ? value.toDate() : undefined;
 }
 
+function mergeCounters(...sources: Record<string, number>[]) {
+  return sources.reduce<Record<string, number>>((merged, source) => {
+    Object.entries(source).forEach(([key, value]) => { merged[key] = (merged[key] ?? 0) + plainNumber(value); });
+    return merged;
+  }, {});
+}
+
 export function subscribeToGame(onChange: (game: GameSnapshot) => void, onError?: () => void) {
   if (!firestore) {
     onChange(emptyGame);
     return () => undefined;
   }
-  return onSnapshot(doc(firestore, "games", "click-year"), (snapshot) => {
-    if (!snapshot.exists()) {
-      onChange(emptyGame);
-      return;
-    }
+  let legacyGame = emptyGame;
+  let yearlyGames: GameSnapshot[] = [];
+  const emit = () => onChange({
+    totalClicks: legacyGame.totalClicks,
+    byMonth: mergeCounters(legacyGame.byMonth, ...yearlyGames.map((year) => year.byMonth)),
+    byDay: mergeCounters(legacyGame.byDay, ...yearlyGames.map((year) => year.byDay)),
+    byHour: mergeCounters(legacyGame.byHour, ...yearlyGames.map((year) => year.byHour)),
+    updatedAt: legacyGame.updatedAt
+  });
+  const unsubscribeLegacy = onSnapshot(doc(firestore, "games", "click-year"), (snapshot) => {
     const data = snapshot.data();
-    onChange({
-      totalClicks: plainNumber(data.totalClicks),
-      byMonth: data.byMonth ?? {},
-      byDay: data.byDay ?? {},
-      byHour: data.byHour ?? {},
-      updatedAt: asDate(data.updatedAt)
-    });
+    legacyGame = snapshot.exists() ? {
+      totalClicks: plainNumber(data?.totalClicks), byMonth: data?.byMonth ?? {}, byDay: data?.byDay ?? {},
+      byHour: data?.byHour ?? {}, updatedAt: asDate(data?.updatedAt)
+    } : emptyGame;
+    emit();
   }, () => onError?.());
+  const unsubscribeYears = onSnapshot(collection(firestore, "games", "click-year", "years"), (snapshot) => {
+    yearlyGames = snapshot.docs.map((item) => {
+      const data = item.data();
+      return { totalClicks: plainNumber(data.totalClicks), byMonth: data.byMonth ?? {}, byDay: data.byDay ?? {}, byHour: data.byHour ?? {}, updatedAt: asDate(data.updatedAt) };
+    });
+    emit();
+  }, () => onError?.());
+  return () => { unsubscribeLegacy(); unsubscribeYears(); };
 }
 
 export async function flushGlobalClicks(amount: number) {
@@ -57,14 +75,31 @@ export async function flushGlobalClicks(amount: number) {
   const hourKey = dayKey + "-" + parts.hour;
   const missionWindow = getMissionWindow(now);
   const gameRef = doc(firestore, "games", "click-year");
+  const yearRef = doc(firestore, "games", "click-year", "years", parts.year);
   const missionRef = doc(firestore, "games", "click-year", "missions", missionWindow.key);
   const playerRef = doc(firestore, "games", "click-year", "players", uid);
 
   await runTransaction(firestore, async (transaction) => {
     const game = await transaction.get(gameRef);
+    const year = await transaction.get(yearRef);
     const mission = await transaction.get(missionRef);
     if (game.exists()) {
       transaction.update(gameRef, {
+        totalClicks: increment(amount),
+        updatedAt: serverTimestamp()
+      });
+    } else {
+      transaction.set(gameRef, {
+        totalClicks: amount,
+        byMonth: { [monthKey]: amount },
+        byDay: { [dayKey]: amount },
+        byHour: { [hourKey]: amount },
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    }
+    if (year.exists()) {
+      transaction.update(yearRef, {
         totalClicks: increment(amount),
         [`byMonth.${monthKey}`]: increment(amount),
         [`byDay.${dayKey}`]: increment(amount),
@@ -72,7 +107,7 @@ export async function flushGlobalClicks(amount: number) {
         updatedAt: serverTimestamp()
       });
     } else {
-      transaction.set(gameRef, {
+      transaction.set(yearRef, {
         totalClicks: amount,
         byMonth: { [monthKey]: amount },
         byDay: { [dayKey]: amount },

@@ -3,6 +3,7 @@ import { essentialConsent, readConsent, saveConsent } from "./lib/consent";
 import { AdaptiveClickGuard, type ClickGuardSnapshot } from "./lib/click-guard";
 import { formatCompactNumber, formatNumber } from "./lib/lab";
 import { completedMissionMilestones, formatMissionCountdown, getMissionWindow, missionProgress, nextMissionGoal } from "./lib/mission";
+import { ActivityHistory, sumClicksInYear } from "./components/ActivityHistory";
 import type { Announcement, Consent, GameSnapshot, MissionSnapshot, Theme, UpdatePost } from "./types";
 
 type Page = "home" | "game" | "lab" | "guide" | "updates" | "about" | "privacy" | "terms" | "not-found";
@@ -33,6 +34,7 @@ const adSlotIds = {
   gameFooter: import.meta.env.VITE_ADSENSE_GAME_FOOTER_SLOT
 };
 let adScriptPromise: Promise<void> | null = null;
+let sharedAudioContext: AudioContext | null = null;
 
 async function loadGameService() {
   const firebase = await import("./lib/firebase");
@@ -78,7 +80,8 @@ function safePlayClick() {
     const audioWindow = window as typeof window & { webkitAudioContext?: typeof AudioContext };
     const AudioContextClass = window.AudioContext || audioWindow.webkitAudioContext;
     if (!AudioContextClass) return;
-    const context = new AudioContextClass();
+    sharedAudioContext ??= new AudioContextClass();
+    const context = sharedAudioContext;
     const oscillator = context.createOscillator();
     const gain = context.createGain();
     oscillator.frequency.value = 220;
@@ -105,8 +108,7 @@ function Countdown({ featured = false }: { featured?: boolean }) {
     { label: "segundos", value: time.seconds }
   ];
   if (featured) {
-    const [days, ...remaining] = cells;
-    return <div className="countdown featured-countdown" aria-label="Tempo restante até o próximo ano"><div className="time-cell time-cell-days"><strong>{String(days.value).padStart(2, "0")}</strong><span>{days.label} até a virada</span></div><div className="countdown-rest">{remaining.map((cell) => <div className="time-cell" key={cell.label}><strong>{String(cell.value).padStart(2, "0")}</strong><span>{cell.label}</span></div>)}</div></div>;
+    return <div className="countdown featured-countdown" aria-label="Tempo restante até o próximo ano">{cells.map((cell, index) => <div className={`time-cell${index === 0 ? " time-cell-days" : ""}`} key={cell.label}><strong>{String(cell.value).padStart(2, "0")}</strong><span>{cell.label}</span></div>)}</div>;
   }
   return <div className="countdown" aria-label="Tempo restante até o próximo ano">{cells.map((cell) => <div className="time-cell" key={cell.label}><strong>{String(cell.value).padStart(2, "0")}</strong><span>{cell.label}</span></div>)}</div>;
 }
@@ -124,7 +126,7 @@ function DonationButton({ compact = false }: { compact?: boolean }) {
     window.open(donationUrl, "_blank", "noopener,noreferrer");
   }
   return <div className="donation-wrap">
-    <button className={"donation-button" + (compact ? " compact" : "")} type="button" onClick={donate}>Apoiar via Pix</button>
+    <button className={"donation-button" + (compact ? " compact" : "")} type="button" onClick={donate}><span aria-hidden="true">♥</span>{compact ? "Doar" : "Doar via Pix"}</button>
     {notice && <span className="donation-notice" role="status">O link de apoio ainda não foi publicado.</span>}
   </div>;
 }
@@ -211,6 +213,7 @@ function SiteShell({ page, children, sound, setSound }: { page: Page; children: 
       <a className="brand" href="/" aria-label="Click do Ano, início"><span className="brand-mark">C</span><span>Click do Ano</span></a>
       <nav className="main-nav" aria-label="Navegação principal">{navigation.map((item) => <a className={item.page === page ? "active" : ""} href={item.href} key={item.page}>{item.label}</a>)}</nav>
       <div className="header-tools">
+        <DonationButton compact />
         <button className="icon-button" type="button" aria-label={sound ? "Desligar som" : "Ligar som"} onClick={() => setSound(!sound)}>{sound ? "♫" : "◌"}</button>
         <button className="theme-button" type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "☀ Tema claro" : "☾ Tema escuro"}</button>
       </div>
@@ -230,15 +233,9 @@ function PageHero({ eyebrow, title, children, compact = false }: { eyebrow: stri
 
 function HomePage() {
   return <><section className="home-hero"><div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" /><p className="eyebrow">Contagem aberta até 31 de dezembro</p><h1>Quantos cliques<br /><em>cabem em um ano?</em></h1><p className="lead">Há um único placar e gente de verdade do outro lado da tela. Cada clique entra na mesma contagem; a cada hora, uma nova meta dá à comunidade um motivo para voltar.</p><div className="hero-actions"><a className="button primary" href="/jogar/">Somar meu clique <span>→</span></a><a className="button text" href="/como-jogar/">Ler as regras</a></div><Countdown /><div className="hero-note"><span className="status-dot" /> Atualização em tempo real, sem conta de usuário.</div></section>
-    <section className="feature-grid content-width"><article className="feature-card feature-highlight"><p className="eyebrow">A contagem</p><h2>Um número construído por todo mundo.</h2><p>O placar atravessa o ano sem reiniciar. Os gráficos registram quando a comunidade esteve mais presente e a missão da hora começa de novo a cada virada do relógio.</p><a href="/jogar/">Ver o placar agora →</a></article><article className="feature-card"><span className="feature-number">01</span><h3>Sem perfil público</h3><p>O site cria uma sessão técnica anônima apenas para sincronizar cliques e reduzir abuso.</p></article><article className="feature-card"><span className="feature-number">02</span><h3>Uma página para jogar sozinho</h3><p>O Click Lab tem progresso local, escolhas de estratégia e um primeiro ciclo pensado para durar de uma a duas horas.</p></article><article className="feature-card"><span className="feature-number">03</span><h3>Sem vantagem paga</h3><p>Apoios ajudam a manter o projeto, mas nunca compram cliques, bônus ou posição no placar.</p></article></section>
-    <section className="support-banner content-width"><div><p className="eyebrow">Apoio voluntário</p><h2>Se este projeto merece continuar, você pode ajudar.</h2><p>As contribuições cobrem custos de manutenção e abrem espaço para novos projetos independentes.</p></div><DonationButton /></section>
+    <section className="feature-grid content-width"><article className="feature-card feature-highlight"><p className="eyebrow">A contagem</p><h2>Um número construído por todo mundo.</h2><p>Cada ano começa em zero. Os meses permanecem no arquivo e, na virada, formam um retrato completo de tudo o que a comunidade fez.</p><a href="/jogar/">Ver o placar agora →</a></article><article className="feature-card"><span className="feature-number">01</span><h3>Sem perfil público</h3><p>O site cria uma sessão técnica anônima apenas para sincronizar cliques e reduzir abuso.</p></article><article className="feature-card"><span className="feature-number">02</span><h3>Uma página para jogar sozinho</h3><p>O Click Lab tem progresso local, escolhas de estratégia e um primeiro ciclo pensado para durar de uma a duas horas.</p></article><article className="feature-card"><span className="feature-number">03</span><h3>Sem vantagem paga</h3><p>Apoios ajudam a manter o projeto, mas nunca compram cliques, bônus ou posição no placar.</p></article></section>
+    <section className="support-banner donation-campaign content-width"><div><p className="eyebrow">Apoio voluntário</p><h2>Um projeto mantido 110% por quem acredita nele.</h2><p>A conta não fecha matematicamente; o compromisso fecha. Cada contribuição ajuda a pagar infraestrutura e a manter o desenvolvimento independente.</p></div><DonationButton /></section>
     <AdSlot placement="home" label="Publicidade" /></>;
-}
-
-function MetricChart({ title, data }: { title: string; data: Record<string, number> }) {
-  const entries = Object.entries(data).slice(-8);
-  const maximum = Math.max(1, ...entries.map((entry) => entry[1]));
-  return <article className="chart-card"><div className="chart-heading"><span>{title}</span><strong>{entries.length ? formatCompactNumber(Math.max(...entries.map((entry) => entry[1]))) : "—"}</strong></div><svg viewBox="0 0 320 120" role="img" aria-label={title}>{entries.length ? entries.map((entry, index) => { const width = 26; const gap = 12; const height = Math.max(8, entry[1] / maximum * 80); return <g key={entry[0]}><rect className="chart-bar" x={index * (width + gap) + 8} y={100 - height} width={width} height={height} rx="8" /><text x={index * (width + gap) + 21} y="116" textAnchor="middle">{entry[0].slice(-2)}</text></g>; }) : <text x="160" y="60" textAnchor="middle">Ainda sem atividade</text>}</svg></article>;
 }
 
 function GlobalGame({ sound }: { sound: boolean }) {
@@ -335,24 +332,27 @@ function GlobalGame({ sound }: { sound: boolean }) {
     setBurst((value) => value + 1);
     if (sound) safePlayClick();
   }
-  const displayTotal = game.totalClicks + pending + awaiting.current;
+  const currentYear = new Date(missionNow).getFullYear();
+  const displayTotal = sumClicksInYear(game.byMonth, currentYear) + pending + awaiting.current;
   const target = nextMissionGoal(mission.clicks);
   const progress = missionProgress(mission.clicks);
-  return <section className="global-zone" aria-labelledby="global-title"><div className="section-intro global-intro"><div><p className="eyebrow">Placar público</p><h2 id="global-title">A contagem deste ano.</h2></div></div>
-    <div className="global-stage"><article className="global-core"><Countdown featured /><div className="global-score"><p className="eyebrow">Cliques registrados</p><output aria-live="polite">{formatNumber(displayTotal)}</output></div><div className="global-action"><button className="global-click-button" type="button" onClick={addClick} aria-label="Somar um clique ao placar global"><span>SOMAR</span><small>+1 no placar de todos</small></button></div>{burst > 0 && <span className="burst-feedback" aria-hidden="true">+{burst}</span>}</article>
+  return <section className="global-zone" aria-labelledby="global-title"><div className="section-intro global-intro"><div><p className="eyebrow">Placar público</p><h2 id="global-title">A contagem de {currentYear}.</h2><p>Na virada, o resultado deste ano entra para o arquivo e uma nova contagem começa.</p></div></div>
+    <div className="global-stage"><article className="global-core"><Countdown featured /><div className="global-score"><p className="eyebrow">Cliques em {currentYear}</p><output aria-live="polite">{formatNumber(displayTotal)}</output></div><div className="global-action"><button className="global-click-button" type="button" onClick={addClick} aria-label="Somar um clique ao placar global"><span>SOMAR</span><small>+1 no placar de todos</small></button></div>{burst > 0 && <span className="burst-feedback" aria-hidden="true">+{burst}</span>}</article>
       <div className="global-meta"><article className="global-meta-card"><p className="eyebrow">Agora no site</p><strong><span className="status-dot" /> {online ? `${formatNumber(online)} ${online === 1 ? "pessoa presente" : "pessoas presentes"}` : "Presença indisponível"}</strong><small>Estimativa atualizada por atividade recente</small></article><article className="global-meta-card"><p className="eyebrow">Envio dos cliques</p><strong><span className={syncIssue ? "status-dot warning" : "status-dot"} /> {syncIssue ? "Aguardando conexão" : "Conectado"}</strong><small>{syncIssue ? "Os cliques pendentes serão reenviados." : clickPolicy.rhythm === "repetitive" ? `Ritmo repetitivo: limite temporário de ${clickPolicy.limit}/s.` : `Limite atual de ${clickPolicy.limit}/s; análise feita somente no navegador.`}</small></article><article className="mission-card"><div><p className="eyebrow">Meta coletiva desta hora</p><h3>Próxima marca: {formatNumber(target)} cliques</h3></div><strong>{formatNumber(mission.clicks)} / {formatNumber(target)}</strong><div className="progress-track"><span style={{ width: progress + "%" }} /></div><p className="mission-timer"><span>◷</span> Restam {formatMissionCountdown(missionWindow.endsAt, missionNow)} · {missionWindow.label}</p>{celebration && <div className="mission-celebration" role="status">A comunidade alcançou {formatNumber(celebration)} cliques nesta hora.</div>}</article></div></div>
-    <div className="analytics-heading"><p className="eyebrow">Histórico de atividade</p><h3>Quando a comunidade apareceu.</h3></div><div className="chart-grid"><MetricChart title="Meses com mais cliques" data={game.byMonth} /><MetricChart title="Dias com mais cliques" data={game.byDay} /><MetricChart title="Horários com mais cliques" data={game.byHour} /></div></section>;
+    <ActivityHistory byMonth={game.byMonth} byDay={game.byDay} byHour={game.byHour} /></section>;
 }
 
 function GamePage({ sound }: { sound: boolean }) {
-  return <><PageHero compact eyebrow="O placar de todo mundo" title="Um botão. Um ano inteiro."><p>Some um clique, acompanhe a meta da hora e veja quando a comunidade esteve mais ativa. O Click Lab agora tem uma página própria e não interfere nesta contagem.</p></PageHero><div className="content-width"><GlobalGame sound={sound} /><section className="game-support"><div><p className="eyebrow">Quer continuar jogando?</p><h2>O Click Lab começa com uma bancada vazia.</h2><p>Construa módulos, escolha um método e conclua seu primeiro ciclo.</p></div><a className="button secondary" href="/click-lab/">Abrir Click Lab →</a></section><section className="game-support"><div><p className="eyebrow">Apoio voluntário</p><h2>Ajude a manter o placar disponível.</h2></div><DonationButton /></section><AdSlot placement="gameFooter" label="Publicidade" /></div></>;
+  return <><PageHero compact eyebrow="O placar de todo mundo" title="Um botão. Um ano inteiro."><p>Some um clique, acompanhe a meta da hora e veja quando a comunidade esteve mais ativa. Cada mês fica registrado; cada ano termina com um resultado próprio.</p></PageHero><div className="content-width"><GlobalGame sound={sound} /><section className="game-support"><div><p className="eyebrow">Quer continuar jogando?</p><h2>O Click Lab começa com uma bancada vazia.</h2><p>Construa módulos, escolha um método e conclua seu primeiro ciclo.</p></div><a className="button secondary" href="/click-lab/">Abrir Click Lab →</a></section><section className="game-support donation-campaign"><div><p className="eyebrow">Apoio voluntário</p><h2>O projeto funciona 110% à base de doações.</h2><p>É uma hipérbole honesta: o apoio ajuda a manter o site, o placar e as próximas melhorias disponíveis.</p></div><DonationButton /></section><AdSlot placement="gameFooter" label="Publicidade" /></div></>;
 }
 
 function GuidePage() {
-  return <div className="content-width"><PageHero eyebrow="Regras e funcionamento" title="Duas formas de jogar, sem misturar os resultados."><p>O placar global é uma contagem compartilhada. O Click Lab é um jogo individual salvo no navegador. Nenhuma melhoria local altera o número público.</p></PageHero><section className="article-grid"><article><span>01</span><h2>Como o placar recebe cliques</h2><p>O botão responde imediatamente na sua tela. Em seguida, os cliques aceitos são enviados ao Firebase em lotes, normalmente a cada cinco segundos, para reduzir operações e manter a contagem sincronizada.</p><p>Quando a conexão falha, o site informa que há um envio pendente. Um clique local não é apresentado como confirmado até que o placar remoto o reconheça.</p></article><article><span>02</span><h2>Limite adaptativo</h2><p>O limite padrão é de 50 cliques por segundo. O navegador observa apenas a variação dos intervalos recentes: padrões quase idênticos por várias amostras recebem temporariamente um limite de 12 cliques por segundo.</p><p>Esses intervalos não são gravados nem enviados. A análise é uma barreira contra abuso casual, não uma prova de uso de automação.</p></article><article><span>03</span><h2>Meta da hora e histórico</h2><p>A missão começa do zero no início de cada hora de Brasília. A primeira meta é 5.000 cliques; quando ela é concluída, a próxima marca aumenta em mais 5.000.</p><p>Os gráficos registram a distribuição agregada de cliques por mês, dia e horário. Eles não mostram histórico individual.</p></article><article><span>04</span><h2>Primeiro ciclo do Click Lab</h2><p>Coletas manuais financiam os primeiros módulos. Níveis 10, 25, 50 e 100 multiplicam a produção de cada família; depois de 25 mil cargas, a rodada pede uma escolha entre coleta ativa e automação.</p><p>Ao produzir 5 bilhões de cargas na rodada, o laboratório pode renascer. Módulos e pesquisas temporárias são reiniciados, enquanto Núcleos concedem bônus permanentes.</p></article></section><AdSlot placement="guide" label="Publicidade" /><section className="editorial-callout"><p className="eyebrow">Regra central</p><h2>Apoio financeiro não compra resultado.</h2><p>Doações e publicidade ajudam na manutenção, mas não concedem cliques globais, cargas, módulos, Núcleos ou qualquer outro benefício de jogo.</p><div className="hero-actions"><a className="button primary" href="/jogar/">Abrir o placar</a><a className="button secondary" href="/click-lab/">Abrir o Click Lab</a></div></section></div>;
+  return <div className="content-width"><PageHero eyebrow="Regras e funcionamento" title="Duas formas de jogar, sem misturar os resultados."><p>O placar global é uma contagem compartilhada. O Click Lab é um jogo individual salvo no navegador. Nenhuma melhoria local altera o número público.</p></PageHero><section className="article-grid"><article><span>01</span><h2>Como o placar recebe cliques</h2><p>O botão responde imediatamente na sua tela. Em seguida, os cliques aceitos são enviados ao Firebase em lotes, normalmente a cada cinco segundos, para reduzir operações e manter a contagem sincronizada.</p><p>Quando a conexão falha, o site informa que há um envio pendente. Um clique local não é apresentado como confirmado até que o placar remoto o reconheça.</p></article><article><span>02</span><h2>Limite adaptativo</h2><p>O limite padrão é de 50 cliques por segundo. O navegador observa apenas a variação dos intervalos recentes: padrões quase idênticos por várias amostras recebem temporariamente um limite de 12 cliques por segundo.</p><p>Esses intervalos não são gravados nem enviados. A análise é uma barreira contra abuso casual, não uma prova de uso de automação.</p></article><article><span>03</span><h2>Meta da hora e arquivo anual</h2><p>A missão começa do zero no início de cada hora de Brasília. A primeira meta é 5.000 cliques; quando ela é concluída, a próxima marca aumenta em mais 5.000.</p><p>O placar principal recomeça a cada ano. Os meses encerrados continuam no arquivo coletivo, com comparação mensal e detalhes agregados por dia e horário — nunca por pessoa.</p></article><article><span>04</span><h2>Primeiro ciclo do Click Lab</h2><p>Coletas manuais financiam os primeiros módulos. Níveis 10, 25, 50 e 100 multiplicam a produção de cada uma das 12 famílias; depois de 25 mil cargas, a rodada pede uma escolha entre coleta ativa e automação.</p><p>Ao produzir 5 bilhões de cargas na rodada, o laboratório pode renascer. Módulos e pesquisas temporárias são reiniciados, enquanto pesquisas de Núcleo e bônus permanentes atravessam os ciclos.</p></article></section><AdSlot placement="guide" label="Publicidade" /><section className="editorial-callout"><p className="eyebrow">Regra central</p><h2>Apoio financeiro não compra resultado.</h2><p>Doações e publicidade ajudam na manutenção, mas não concedem cliques globais, cargas, módulos, Núcleos ou qualquer outro benefício de jogo.</p><div className="hero-actions"><a className="button primary" href="/jogar/">Abrir o placar</a><a className="button secondary" href="/click-lab/">Abrir o Click Lab</a></div></section></div>;
 }
 
 const fallbackPosts: UpdatePost[] = [
+  { id: "annual-archive", title: "Cada ano agora guarda seu próprio resultado", summary: "A contagem principal recomeça na virada, enquanto os meses anteriores permanecem disponíveis em um arquivo detalhado.", body: "O novo histórico compara os doze meses, destaca o recordista e permite abrir a atividade diária e horária de cada período. Os dados anuais também foram separados no Firebase para que o arquivo possa crescer sem concentrar todos os anos em um único documento.", publishedAt: new Date() },
+  { id: "lab-expansion", title: "A bancada ganhou uma segunda escala", summary: "O Click Lab passa a ter 12 módulos, 12 pesquisas e 15 contratos renovados a cada 12 horas.", body: "Os quatro módulos avançados entram depois do primeiro renascimento. Novas pesquisas ampliam precisão, produção offline, Sobrecarga e bônus permanentes, sem encurtar o ciclo inicial planejado para uma sessão de uma a duas horas.", publishedAt: new Date(Date.now() - 3_600_000) },
   { id: "click-lab-separate", title: "O Click Lab ganhou endereço próprio", summary: "A bancada deixou de disputar espaço com o placar e recebeu um primeiro ciclo completo de progressão.", body: "A nova versão acrescenta precisão manual, Sobrecarga, compras em lote, marcos de nível, especializações e um renascimento calibrado para a primeira sessão. O arquivo anterior é migrado automaticamente.", publishedAt: new Date() },
   { id: "integrity", title: "O limite de cliques agora considera o ritmo", summary: "Cliques humanos e sequências mecanicamente regulares deixaram de receber exatamente o mesmo tratamento.", body: "A análise acontece apenas na memória do navegador. O teto normal continua em 50 cliques por segundo; padrões repetitivos recebem um limite temporário menor, sem registro de histórico individual.", publishedAt: new Date(Date.now() - 86_400_000) }
 ];
@@ -414,7 +414,7 @@ function NotFoundPage() {
 
 export function App({ page }: { page: string }) {
   const resolvedPage = (["home", "game", "lab", "guide", "updates", "about", "privacy", "terms", "not-found"].includes(page) ? page : "not-found") as Page;
-  const [sound, setSound] = useState(false);
+  const [sound, setSound] = useState(true);
   const content = useMemo(() => {
     if (resolvedPage === "home") return <HomePage />;
     if (resolvedPage === "game") return <GamePage sound={sound} />;

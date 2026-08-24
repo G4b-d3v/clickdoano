@@ -1,17 +1,17 @@
 export const LAB_SAVE_KEY = "clickdoano-lab-v2";
 const OFFLINE_CAP_SECONDS = 4 * 60 * 60;
-const OFFLINE_EFFICIENCY = 0.7;
+const BASE_OFFLINE_EFFICIENCY = 0.7;
 const REBIRTH_TARGET = 5_000_000_000;
 const CONTRACT_WINDOW_MS = 12 * 60 * 60 * 1_000;
-const SURGE_DURATION_MS = 30_000;
+const BASE_SURGE_DURATION_MS = 30_000;
 
-export type GeneratorId = "cursor" | "spring" | "orbit" | "factory" | "drone" | "reactor" | "constellation" | "singularity";
-export type ResearchId = "focus" | "relay" | "resonance" | "afterglow" | "singularity";
+export type GeneratorId = "cursor" | "spring" | "orbit" | "factory" | "drone" | "reactor" | "constellation" | "singularity" | "calibrator" | "orbital" | "photon" | "archive";
+export type ResearchId = "focus" | "calibration" | "relay" | "harmonics" | "compression" | "capacitor" | "offline" | "resonance" | "afterglow" | "blueprint" | "continuity" | "singularity";
 export type LabSpecialization = "manual" | "automation" | null;
 export type BuyMode = 1 | 10 | "max";
 
 export type LabState = {
-  version: 4;
+  version: 5;
   crystals: number;
   totalGenerated: number;
   runGenerated: number;
@@ -24,6 +24,8 @@ export type LabState = {
   completedContracts: string[];
   contractWindowKey: string;
   contractTaps: number;
+  contractGenerated: number;
+  contractSurges: number;
   lastActiveAt: number;
   lastTapAt: number;
   bestStreak: number;
@@ -60,19 +62,30 @@ export const generators: GeneratorDefinition[] = [
   { id: "drone", name: "Rede de coletores", description: "Cada nível produz 135 cargas por segundo.", baseCost: 9_500, production: 135, unlockAt: 10_000, icon: "✦" },
   { id: "reactor", name: "Câmara térmica", description: "Cada nível produz 760 cargas por segundo.", baseCost: 52_000, production: 760, unlockAt: 75_000, icon: "◈" },
   { id: "constellation", name: "Matriz distribuída", description: "Cada nível produz 4.300 cargas por segundo.", baseCost: 300_000, production: 4_300, unlockAt: 500_000, icon: "✧" },
-  { id: "singularity", name: "Núcleo autônomo", description: "Cada nível produz 25.000 cargas por segundo.", baseCost: 1_800_000, production: 25_000, unlockAt: 3_000_000, icon: "◉" }
+  { id: "singularity", name: "Núcleo autônomo", description: "Cada nível produz 25.000 cargas por segundo.", baseCost: 1_800_000, production: 25_000, unlockAt: 3_000_000, icon: "◉" },
+  { id: "calibrator", name: "Banco de calibração", description: "Cada nível produz 140.000 cargas por segundo.", baseCost: 8_000_000, production: 140_000, unlockAt: 5_000_000_000, icon: "⟁" },
+  { id: "orbital", name: "Rede orbital", description: "Cada nível produz 780.000 cargas por segundo.", baseCost: 45_000_000, production: 780_000, unlockAt: 25_000_000_000, icon: "◇" },
+  { id: "photon", name: "Computador fotônico", description: "Cada nível produz 4.500.000 cargas por segundo.", baseCost: 260_000_000, production: 4_500_000, unlockAt: 150_000_000_000, icon: "⬡" },
+  { id: "archive", name: "Arquivo temporal", description: "Cada nível produz 26.000.000 cargas por segundo.", baseCost: 1_500_000_000, production: 26_000_000, unlockAt: 900_000_000_000, icon: "◐" }
 ];
 
 export const research = [
   { id: "focus" as const, name: "Ajuste fino", description: "+3 cargas por coleta manual.", cost: 900, currency: "crystals" as const },
+  { id: "calibration" as const, name: "Escala de precisão", description: "Cada faixa de Precisão passa de +10% para +15% por coleta.", cost: 8_000, currency: "crystals" as const },
   { id: "relay" as const, name: "Transmissão estável", description: "+25% na produção de todos os módulos.", cost: 15_000, currency: "crystals" as const },
+  { id: "harmonics" as const, name: "Harmônicos alinhados", description: "+50% na produção de todos os módulos nesta rodada.", cost: 120_000, currency: "crystals" as const },
+  { id: "compression" as const, name: "Compressão de fluxo", description: "Dobra a produção de todos os módulos nesta rodada.", cost: 1_200_000, currency: "crystals" as const },
+  { id: "capacitor" as const, name: "Capacitor ampliado", description: "A Sobrecarga passa a durar 45 segundos.", cost: 4_000_000, currency: "crystals" as const },
+  { id: "offline" as const, name: "Turno de vigília", description: "A produção offline sobe de 70% para 90% por até quatro horas.", cost: 10_000_000, currency: "crystals" as const },
   { id: "resonance" as const, name: "Memória de bancada", description: "+75% na produção permanente.", cost: 1, currency: "cores" as const },
   { id: "afterglow" as const, name: "Registro residual", description: "+4 por coleta para cada renascimento concluído.", cost: 2, currency: "cores" as const },
+  { id: "blueprint" as const, name: "Projeto de partida", description: "Cada nova rodada começa com 25.000 cargas disponíveis.", cost: 3, currency: "cores" as const },
+  { id: "continuity" as const, name: "Protocolo contínuo", description: "+60% na produção permanente.", cost: 4, currency: "cores" as const },
   { id: "singularity" as const, name: "Operação contínua", description: "+125% na produção permanente.", cost: 6, currency: "cores" as const }
 ];
 
-const emptyGenerators: Record<GeneratorId, number> = { cursor: 0, spring: 0, orbit: 0, factory: 0, drone: 0, reactor: 0, constellation: 0, singularity: 0 };
-const emptyResearch: Record<ResearchId, boolean> = { focus: false, relay: false, resonance: false, afterglow: false, singularity: false };
+const emptyGenerators: Record<GeneratorId, number> = { cursor: 0, spring: 0, orbit: 0, factory: 0, drone: 0, reactor: 0, constellation: 0, singularity: 0, calibrator: 0, orbital: 0, photon: 0, archive: 0 };
+const emptyResearch: Record<ResearchId, boolean> = { focus: false, calibration: false, relay: false, harmonics: false, compression: false, capacitor: false, offline: false, resonance: false, afterglow: false, blueprint: false, continuity: false, singularity: false };
 
 export const labPhases: LabPhase[] = [
   { id: "signal", title: "Primeiro sinal", description: "Produza 100 cargas e coloque a bancada em movimento.", target: 100, current: (state) => state.totalGenerated },
@@ -86,9 +99,9 @@ export const labPhases: LabPhase[] = [
 export function createLabState(): LabState {
   const now = Date.now();
   return {
-    version: 4, crystals: 0, totalGenerated: 0, runGenerated: 0, totalTaps: 0, cores: 0, rebirths: 0,
+    version: 5, crystals: 0, totalGenerated: 0, runGenerated: 0, totalTaps: 0, cores: 0, rebirths: 0,
     generators: { ...emptyGenerators }, research: { ...emptyResearch }, achievements: [], completedContracts: [],
-    contractWindowKey: getContractWindow(now).key, contractTaps: 0, lastActiveAt: now, lastTapAt: 0,
+    contractWindowKey: getContractWindow(now).key, contractTaps: 0, contractGenerated: 0, contractSurges: 0, lastActiveAt: now, lastTapAt: 0,
     bestStreak: 0, currentStreak: 0, precision: 0, surgeCharge: 0, surgeUntil: 0, specialization: null
   };
 }
@@ -100,7 +113,7 @@ function finiteNumber(value: unknown, fallback = 0) {
 function hydrate(value: Partial<LabState>): LabState {
   const base = createLabState();
   return {
-    ...base, ...value, version: 4,
+    ...base, ...value, version: 5,
     crystals: finiteNumber(value.crystals), totalGenerated: finiteNumber(value.totalGenerated),
     runGenerated: finiteNumber(value.runGenerated ?? value.totalGenerated), totalTaps: finiteNumber(value.totalTaps),
     cores: finiteNumber(value.cores), rebirths: finiteNumber(value.rebirths),
@@ -108,7 +121,8 @@ function hydrate(value: Partial<LabState>): LabState {
     achievements: Array.isArray(value.achievements) ? value.achievements.filter((item): item is string => typeof item === "string") : [],
     completedContracts: Array.isArray(value.completedContracts) ? value.completedContracts.filter((item): item is string => typeof item === "string") : [],
     contractWindowKey: typeof value.contractWindowKey === "string" ? value.contractWindowKey : base.contractWindowKey,
-    contractTaps: finiteNumber(value.contractTaps), lastActiveAt: finiteNumber(value.lastActiveAt, Date.now()),
+    contractTaps: finiteNumber(value.contractTaps), contractGenerated: finiteNumber(value.contractGenerated),
+    contractSurges: finiteNumber(value.contractSurges), lastActiveAt: finiteNumber(value.lastActiveAt, Date.now()),
     lastTapAt: finiteNumber(value.lastTapAt), bestStreak: finiteNumber(value.bestStreak), currentStreak: finiteNumber(value.currentStreak),
     precision: Math.min(100, finiteNumber(value.precision)), surgeCharge: Math.min(100, finiteNumber(value.surgeCharge)),
     surgeUntil: finiteNumber(value.surgeUntil),
@@ -177,14 +191,16 @@ function moduleProduction(state: LabState) {
 }
 
 export function productionPerSecond(state: LabState, now = Date.now()) {
-  const researchMultiplier = (state.research.relay ? 1.25 : 1) * (state.research.resonance ? 1.75 : 1) * (state.research.singularity ? 2.25 : 1);
+  const researchMultiplier = (state.research.relay ? 1.25 : 1) * (state.research.harmonics ? 1.5 : 1) *
+    (state.research.compression ? 2 : 1) * (state.research.resonance ? 1.75 : 1) *
+    (state.research.continuity ? 1.6 : 1) * (state.research.singularity ? 2.25 : 1);
   const permanentMultiplier = 1 + state.cores * 0.08;
   const specializationMultiplier = state.specialization === "automation" ? 1.35 : 1;
   const surgeMultiplier = state.surgeUntil > now ? 2.5 : 1;
   return moduleProduction(state) * researchMultiplier * permanentMultiplier * specializationMultiplier * surgeMultiplier;
 }
 
-export function precisionMultiplier(state: LabState) { return 1 + Math.floor(state.precision / 20) * 0.1; }
+export function precisionMultiplier(state: LabState) { return 1 + Math.floor(state.precision / 20) * (state.research.calibration ? 0.15 : 0.1); }
 
 export function tapValue(state: LabState) {
   const cursorLevel = state.generators.cursor;
@@ -193,15 +209,22 @@ export function tapValue(state: LabState) {
   return base * precisionMultiplier(state) * (state.specialization === "manual" ? 1.75 : 1);
 }
 
-function gain(state: LabState, amount: number) {
-  return { ...state, crystals: state.crystals + amount, totalGenerated: state.totalGenerated + amount, runGenerated: state.runGenerated + amount };
+function gain(state: LabState, amount: number, countForContract = true) {
+  return {
+    ...state,
+    crystals: state.crystals + amount,
+    totalGenerated: state.totalGenerated + amount,
+    runGenerated: state.runGenerated + amount,
+    contractGenerated: state.contractGenerated + (countForContract ? amount : 0)
+  };
 }
 
 export function applyOfflineGain(state: LabState) {
   const now = Date.now();
   const offlineSeconds = Math.max(0, Math.min(OFFLINE_CAP_SECONDS, Math.floor((now - state.lastActiveAt) / 1_000)));
   const stableState = { ...state, surgeUntil: 0 };
-  const offlineAmount = productionPerSecond(stableState, now) * offlineSeconds * OFFLINE_EFFICIENCY;
+  const offlineEfficiency = stableState.research.offline ? 0.9 : BASE_OFFLINE_EFFICIENCY;
+  const offlineAmount = productionPerSecond(stableState, now) * offlineSeconds * offlineEfficiency;
   return { state: withAchievements({ ...gain(stableState, offlineAmount), lastActiveAt: now }), offlineAmount, offlineSeconds };
 }
 
@@ -228,7 +251,8 @@ export function tapLab(state: LabState, now = Date.now()) {
 
 export function activateSurge(state: LabState, now = Date.now()) {
   if (state.surgeCharge < 100 || state.surgeUntil > now) return state;
-  return { ...state, surgeCharge: 0, surgeUntil: now + SURGE_DURATION_MS };
+  const duration = state.research.capacitor ? 45_000 : BASE_SURGE_DURATION_MS;
+  return { ...state, surgeCharge: 0, surgeUntil: now + duration, contractSurges: state.contractSurges + 1 };
 }
 
 export function surgeSecondsRemaining(state: LabState, now = Date.now()) { return Math.max(0, Math.ceil((state.surgeUntil - now) / 1_000)); }
@@ -266,10 +290,13 @@ export function canRebirth(state: LabState) { return state.runGenerated >= REBIR
 export function rebirthLab(state: LabState) {
   if (!canRebirth(state)) return state;
   const reward = rebirthReward(state);
+  const permanentResearch = { ...emptyResearch };
+  research.forEach((item) => { if (item.currency === "cores") permanentResearch[item.id] = state.research[item.id]; });
+  const startingCrystals = permanentResearch.blueprint ? 25_000 : 0;
   return withAchievements({
-    ...createLabState(), totalGenerated: state.totalGenerated, totalTaps: state.totalTaps,
+    ...createLabState(), crystals: startingCrystals, totalGenerated: state.totalGenerated, totalTaps: state.totalTaps,
     cores: state.cores + reward, rebirths: state.rebirths + 1, achievements: state.achievements,
-    completedContracts: state.completedContracts, bestStreak: state.bestStreak
+    completedContracts: state.completedContracts, bestStreak: state.bestStreak, research: permanentResearch
   });
 }
 
@@ -289,7 +316,7 @@ export function formatContractCountdown(endsAt: number, now = Date.now()) {
 
 function refreshContractWindow(state: LabState, now = Date.now()) {
   const window = getContractWindow(now);
-  return state.contractWindowKey === window.key ? state : { ...state, contractWindowKey: window.key, contractTaps: 0 };
+  return state.contractWindowKey === window.key ? state : { ...state, contractWindowKey: window.key, contractTaps: 0, contractGenerated: 0, contractSurges: 0 };
 }
 
 export function contractReward(state: LabState) {
@@ -301,18 +328,34 @@ export function dailyContracts(state: LabState, now = Date.now()) {
   const window = getContractWindow(now);
   const scale = Math.max(1, current.rebirths + 1);
   const tapTarget = 300 + current.rebirths * 100;
+  const generatedTarget = Math.max(10_000, Math.round(contractReward(current) * 4));
   const moduleTarget = 12 + current.rebirths * 4;
   const flowTarget = 50 * Math.pow(scale, 2);
+  const advancedModules = current.generators.drone + current.generators.reactor + current.generators.constellation + current.generators.singularity + current.generators.calibrator + current.generators.orbital + current.generators.photon + current.generators.archive;
+  const milestoneModules = Object.values(current.generators).filter((level) => level >= 10).length;
+  const specializationProgress = current.specialization ? 1 : 0;
   return [
     { id: window.key + "-tap", label: "Coleta de turno", description: `Faça ${formatNumber(tapTarget)} coletas manuais neste período.`, current: Math.min(current.contractTaps, tapTarget), target: tapTarget },
+    { id: window.key + "-generated", label: "Lote produzido", description: `Produza ${formatNumber(generatedTarget)} cargas durante este turno.`, current: Math.min(current.contractGenerated, generatedTarget), target: generatedTarget },
     { id: window.key + "-machines", label: "Bancada equipada", description: `Mantenha ${formatNumber(moduleTarget)} módulos instalados.`, current: Math.min(generatorCount(current), moduleTarget), target: moduleTarget },
-    { id: window.key + "-flow", label: "Produção comprovada", description: `Alcance ${formatNumber(flowTarget)} cargas por segundo.`, current: Math.min(productionPerSecond(current, now), flowTarget), target: flowTarget }
+    { id: window.key + "-flow", label: "Produção comprovada", description: `Alcance ${formatNumber(flowTarget)} cargas por segundo.`, current: Math.min(productionPerSecond(current, now), flowTarget), target: flowTarget },
+    { id: window.key + "-cursor", label: "Ponteira revisada", description: `Leve a Ponteira de precisão ao nível ${10 + current.rebirths * 2}.`, current: Math.min(current.generators.cursor, 10 + current.rebirths * 2), target: 10 + current.rebirths * 2 },
+    { id: window.key + "-spring", label: "Dínamos em série", description: `Leve o Dínamo de bancada ao nível ${8 + current.rebirths * 2}.`, current: Math.min(current.generators.spring, 8 + current.rebirths * 2), target: 8 + current.rebirths * 2 },
+    { id: window.key + "-orbit", label: "Ressonância medida", description: `Leve a Bobina ressonante ao nível ${5 + current.rebirths}.`, current: Math.min(current.generators.orbit, 5 + current.rebirths), target: 5 + current.rebirths },
+    { id: window.key + "-factory", label: "Linha em operação", description: `Leve a Linha de montagem ao nível ${3 + current.rebirths}.`, current: Math.min(current.generators.factory, 3 + current.rebirths), target: 3 + current.rebirths },
+    { id: window.key + "-advanced", label: "Setor avançado", description: `Instale ${2 + current.rebirths} módulos da Rede de coletores em diante.`, current: Math.min(advancedModules, 2 + current.rebirths), target: 2 + current.rebirths },
+    { id: window.key + "-research", label: "Caderno revisado", description: `Conclua ${Math.min(8, 2 + current.rebirths)} pesquisas.`, current: Math.min(researchCount(current), Math.min(8, 2 + current.rebirths)), target: Math.min(8, 2 + current.rebirths) },
+    { id: window.key + "-precision", label: "Mão calibrada", description: "Alcance 80% de Precisão em uma sequência manual.", current: Math.min(current.precision, 80), target: 80 },
+    { id: window.key + "-streak", label: "Ritmo sem falhas", description: `Registre uma sequência de ${50 + current.rebirths * 25} coletas.`, current: Math.min(current.bestStreak, 50 + current.rebirths * 25), target: 50 + current.rebirths * 25 },
+    { id: window.key + "-surge", label: "Reserva descarregada", description: "Ative uma Sobrecarga durante este turno.", current: Math.min(current.contractSurges, 1), target: 1 },
+    { id: window.key + "-method", label: "Método documentado", description: "Defina a especialização desta rodada.", current: specializationProgress, target: 1 },
+    { id: window.key + "-milestones", label: "Série padronizada", description: `Mantenha ${Math.min(6, 2 + current.rebirths)} famílias de módulo no nível 10 ou superior.`, current: Math.min(milestoneModules, Math.min(6, 2 + current.rebirths)), target: Math.min(6, 2 + current.rebirths) }
   ];
 }
 
 export function completeContract(state: LabState, id: string) {
   if (state.completedContracts.includes(id)) return state;
-  return withAchievements({ ...gain(state, contractReward(state)), completedContracts: [...state.completedContracts, id] });
+  return withAchievements({ ...gain(state, contractReward(state), false), completedContracts: [...state.completedContracts, id] });
 }
 
 type AchievementDefinition = { id: string; title: string; description: string; done: (state: LabState) => boolean };
@@ -321,7 +364,7 @@ const totalTargets = [100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_00
 const productionTargets = [1, 10, 100, 1_000, 10_000, 100_000, 1_000_000];
 const generatorTargets = [1, 10, 25, 50, 100, 250, 500];
 const rebirthTargets = [1, 3, 7, 15, 30];
-const researchTargets = [1, 3, 5];
+const researchTargets = [1, 4, 8];
 
 export const achievements: AchievementDefinition[] = [
   ...tapTargets.map((target) => ({ id: "tap-" + target, title: "Coleta " + formatNumber(target), description: "Faça " + formatNumber(target) + " coletas manuais.", done: (state: LabState) => state.totalTaps >= target })),
@@ -353,11 +396,11 @@ function withAchievements(state: LabState) {
 export function importLabState(raw: string): LabState | null {
   try {
     const parsed = JSON.parse(raw) as Omit<Partial<LabState>, "version"> & { version?: number };
-    const supportedVersion = parsed.version === 2 || parsed.version === 3 || parsed.version === 4;
+    const supportedVersion = parsed.version === 2 || parsed.version === 3 || parsed.version === 4 || parsed.version === 5;
     return supportedVersion && parsed.generators && parsed.research ? hydrate(parsed as Partial<LabState>) : null;
   } catch { return null; }
 }
 
 export function exportLabState(state: LabState) { return JSON.stringify({ ...state, lastActiveAt: Date.now() }, null, 2); }
 export const rebirthTarget = REBIRTH_TARGET;
-export const surgeDurationSeconds = SURGE_DURATION_MS / 1_000;
+export const surgeDurationSeconds = BASE_SURGE_DURATION_MS / 1_000;
