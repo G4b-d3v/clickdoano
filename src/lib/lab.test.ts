@@ -10,11 +10,15 @@ import {
   generatorCost,
   generatorMilestoneMultiplier,
   generators,
+  getLabSynergies,
   getContractWindow,
+  importLabState,
   productionPerSecond,
   rebirthLab,
   rebirthTarget,
   research,
+  resolveAnomaly,
+  serializeLabState,
   tapLab,
   tapValue,
   tickLab,
@@ -72,6 +76,41 @@ describe("Click Lab", () => {
     expect(reborn.research.focus).toBe(false);
     expect(reborn.research.blueprint).toBe(true);
     expect(reborn.crystals).toBe(25_000);
+  });
+
+  it("migra saves das versões 2 a 5 para a versão cifrada atual", () => {
+    const base = createLabState();
+    base.crystals = 1_234;
+    for (const version of [2, 3, 4, 5]) {
+      const migrated = importLabState(JSON.stringify({ ...base, version }));
+      expect(migrated?.version).toBe(6);
+      expect(migrated?.crystals).toBe(1_234);
+      expect(migrated?.anomaliesResolved).toBe(0);
+      expect(migrated?.anomaly).toBeNull();
+    }
+    expect(JSON.parse(serializeLabState(base)).version).toBe(6);
+  });
+
+  it("ativa as seis sinergias somente com os pares necessários", () => {
+    const state = createLabState();
+    state.generators = { ...state.generators, cursor: 10, spring: 25, orbit: 25, factory: 25, drone: 10, reactor: 10, constellation: 10, singularity: 10, calibrator: 10, orbital: 10 };
+    expect(getLabSynergies(state).filter((synergy) => synergy.active)).toHaveLength(6);
+    state.generators.cursor = 9;
+    expect(getLabSynergies(state).find((synergy) => synergy.id === "manual-rhythm")?.active).toBe(false);
+  });
+
+  it("abre, resolve e encerra uma anomalia sem alterar o equilíbrio permanente", () => {
+    const now = 1_800_000_000_000;
+    const state = createLabState();
+    state.nextAnomalyAt = now;
+    const pending = tickLab(state, 0, now);
+    expect(pending.anomaly?.status).toBe("pending");
+    const active = resolveAnomaly(pending, "manual", now, 0);
+    expect(active.anomaly?.status).toBe("active");
+    expect(active.anomaliesResolved).toBe(1);
+    expect(tapValue(active, now)).toBe(tapValue({ ...active, anomaly: null }, now) * 3);
+    const finished = tickLab(active, 0, now + 3 * 60_000 + 1);
+    expect(finished.anomaly).toBeNull();
   });
 
   it("permite concluir o primeiro ciclo em uma sessão ativa de 1 a 2 horas", () => {

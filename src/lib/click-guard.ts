@@ -11,6 +11,7 @@ export type ClickGuardSnapshot = {
 const NATURAL_LIMIT = 50;
 const REPETITIVE_LIMIT = 12;
 const SAMPLE_SIZE = 16;
+const REPETITIVE_COOLDOWN_MULTIPLIER = 1.1;
 
 function standardDeviation(values: number[], mean: number) {
   if (!values.length) return 0;
@@ -31,6 +32,7 @@ export class AdaptiveClickGuard {
   private acceptedClicks: number[] = [];
   private intervals: number[] = [];
   private lastClickAt: number | null = null;
+  private lastAcceptedAt: number | null = null;
   private suspicion = 0;
   private rhythm: ClickRhythm = "natural";
 
@@ -49,8 +51,13 @@ export class AdaptiveClickGuard {
 
     this.acceptedClicks = this.acceptedClicks.filter((timestamp) => now - timestamp < 1_000);
     const limit = this.rhythm === "repetitive" ? REPETITIVE_LIMIT : NATURAL_LIMIT;
-    const accepted = this.acceptedClicks.length < limit;
-    if (accepted) this.acceptedClicks.push(now);
+    const cooldown = this.rhythm === "repetitive" ? 1_000 / limit * REPETITIVE_COOLDOWN_MULTIPLIER : 0;
+    const cooldownElapsed = this.lastAcceptedAt === null || now - this.lastAcceptedAt >= cooldown;
+    const accepted = cooldownElapsed && this.acceptedClicks.length < limit;
+    if (accepted) {
+      this.acceptedClicks.push(now);
+      this.lastAcceptedAt = now;
+    }
 
     return {
       accepted,

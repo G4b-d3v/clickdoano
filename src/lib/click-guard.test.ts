@@ -28,6 +28,16 @@ describe("AdaptiveClickGuard", () => {
     expect(rejected).toBeGreaterThan(0);
   });
 
+  it("aplica um intervalo adicional quando o ritmo fica repetitivo", () => {
+    const guard = new AdaptiveClickGuard();
+    let snapshot = guard.register(0);
+    for (let index = 1; index <= 24; index += 1) snapshot = guard.register(index * 50);
+    expect(snapshot.rhythm).toBe("repetitive");
+    expect(guard.register(1_250).accepted).toBe(true);
+    expect(guard.register(1_290).accepted).toBe(false);
+    expect(guard.register(1_350).accepted).toBe(true);
+  });
+
   it("limita uma rajada natural a 50 cliques em um segundo", () => {
     const guard = new AdaptiveClickGuard();
     let now = 0;

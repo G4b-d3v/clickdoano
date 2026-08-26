@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { formatCompactNumber, formatNumber } from "../lib/lab";
+import { formatNumber } from "../lib/lab";
+import type { ChartPoint } from "../types";
+import { AreaLineChart, BarChart } from "./Charts";
 
 type ActivityHistoryProps = {
   byMonth: Record<string, number>;
@@ -42,15 +44,15 @@ export function ActivityHistory({ byMonth, byDay, byHour }: ActivityHistoryProps
   const peakValue = monthlyValues[peakMonthIndex];
   const activeMonths = monthlyValues.filter((value) => value > 0).length;
   const monthlyAverage = activeMonths ? yearTotal / activeMonths : 0;
-  const monthMaximum = Math.max(1, ...monthlyValues);
   const selectedMonthPrefix = monthKey(selectedYear, selectedMonth);
   const dayCount = new Date(selectedYear, selectedMonth + 1, 0).getDate();
   const dailyValues = Array.from({ length: dayCount }, (_, index) => byDay[`${selectedMonthPrefix}-${String(index + 1).padStart(2, "0")}`] ?? 0);
-  const dayMaximum = Math.max(1, ...dailyValues);
   const peakDayIndex = findPeakIndex(dailyValues);
   const hourlyValues = Array.from({ length: 24 }, (_, hour) => Object.entries(byHour).reduce((total, [key, value]) => key.startsWith(`${selectedMonthPrefix}-`) && key.endsWith(`-${String(hour).padStart(2, "0")}`) ? total + value : total, 0));
-  const hourMaximum = Math.max(1, ...hourlyValues);
   const peakHourIndex = findPeakIndex(hourlyValues);
+  const monthlyPoints: ChartPoint[] = monthlyValues.map((value, index) => ({ key: monthKey(selectedYear, index), label: monthShortNames[index], value, detail: monthNames[index] }));
+  const dailyPoints: ChartPoint[] = dailyValues.map((value, index) => ({ key: `${selectedMonthPrefix}-${index + 1}`, label: String(index + 1).padStart(2, "0"), value, detail: `${index + 1} de ${monthNames[selectedMonth]}` }));
+  const hourlyPoints: ChartPoint[] = hourlyValues.map((value, hour) => ({ key: String(hour), label: `${String(hour).padStart(2, "0")}h`, value }));
 
   function selectYear(year: number) {
     const values = monthNames.map((_, index) => byMonth[monthKey(year, index)] ?? 0);
@@ -58,38 +60,31 @@ export function ActivityHistory({ byMonth, byDay, byHour }: ActivityHistoryProps
     setSelectedMonth(year === currentYear ? currentMonth : findPeakIndex(values));
   }
 
-  return <section className="activity-history" aria-labelledby="activity-history-title">
+  return <section className="activity-history" aria-labelledby="activity-history-title" data-reveal="game">
     <div className="history-heading">
       <div><p className="eyebrow">Arquivo coletivo</p><h3 id="activity-history-title">Um ano contado mês a mês.</h3><p>Cada mês permanece no arquivo depois de encerrado. Na virada do ano, os doze meses formam o retrato completo daquela edição.</p></div>
       <div className="year-selector" aria-label="Selecionar ano">{availableYears.map((year) => <button type="button" className={year === selectedYear ? "active" : ""} key={year} onClick={() => selectYear(year)}>{year}</button>)}</div>
     </div>
 
     <div className="history-summary">
-      <article><span>{selectedYear === currentYear ? "Ano em andamento" : "Ano encerrado"}</span><strong>{formatNumber(yearTotal)}</strong><small>cliques registrados em {selectedYear}</small></article>
-      <article><span>Mês recordista</span><strong>{peakValue ? monthNames[peakMonthIndex] : "—"}</strong><small>{peakValue ? `${formatNumber(peakValue)} cliques` : "O primeiro registro ainda não chegou"}</small></article>
-      <article><span>Média mensal ativa</span><strong>{activeMonths ? formatNumber(monthlyAverage) : "—"}</strong><small>{activeMonths} {activeMonths === 1 ? "mês com atividade" : "meses com atividade"}</small></article>
+      <article data-glow><span>{selectedYear === currentYear ? "Ano em andamento" : "Ano encerrado"}</span><strong>{formatNumber(yearTotal)}</strong><small>cliques registrados em {selectedYear}</small></article>
+      <article data-glow><span>Mês recordista</span><strong>{peakValue ? monthNames[peakMonthIndex] : "—"}</strong><small>{peakValue ? `${formatNumber(peakValue)} cliques` : "O primeiro registro ainda não chegou"}</small></article>
+      <article data-glow><span>Média mensal ativa</span><strong>{activeMonths ? formatNumber(monthlyAverage) : "—"}</strong><small>{activeMonths} {activeMonths === 1 ? "mês com atividade" : "meses com atividade"}</small></article>
     </div>
 
-    <article className="monthly-chart-card">
-      <div className="chart-title-row"><div><p className="eyebrow">Visão anual</p><h4>Os doze meses de {selectedYear}</h4></div><span>Clique em um mês para abrir os detalhes</span></div>
-      <div className="monthly-bars" aria-label={`Cliques por mês em ${selectedYear}`}>{monthlyValues.map((value, index) => {
-        const height = value ? Math.max(8, value / monthMaximum * 100) : 3;
-        const selected = index === selectedMonth;
-        const record = value > 0 && index === peakMonthIndex;
-        return <button type="button" className={`${selected ? "selected " : ""}${record ? "record" : ""}`} key={monthNames[index]} onClick={() => setSelectedMonth(index)} aria-label={`${monthNames[index]} de ${selectedYear}: ${formatNumber(value)} cliques`}>
-          <span className="month-total">{value ? formatCompactNumber(value) : "0"}</span><span className="month-bar"><i style={{ height: `${height}%` }} /></span><b>{monthShortNames[index]}</b>{record && <em>recorde</em>}
-        </button>;
-      })}</div>
+    <article className="monthly-chart-card" data-glow>
+      <div className="chart-title-row"><div><p className="eyebrow">Visão anual</p><h4>Os doze meses de {selectedYear}</h4></div><span>Selecione um ponto para abrir os detalhes</span></div>
+      <AreaLineChart points={monthlyPoints} ariaLabel={`Cliques por mês em ${selectedYear}`} selectedKey={monthKey(selectedYear, selectedMonth)} onSelect={(_, index) => setSelectedMonth(index)} />
     </article>
 
     <div className="history-details">
-      <article className="daily-chart-card">
+      <article className="daily-chart-card" data-glow>
         <div className="chart-title-row"><div><p className="eyebrow">Detalhe diário</p><h4>{monthNames[selectedMonth]} de {selectedYear}</h4></div><span>{dailyValues[peakDayIndex] ? `Dia ${peakDayIndex + 1}: ${formatNumber(dailyValues[peakDayIndex])}` : "Sem registros"}</span></div>
-        <div className="daily-bars" aria-label={`Atividade diária em ${monthNames[selectedMonth]}`}>{dailyValues.map((value, index) => <span key={index} title={`Dia ${index + 1}: ${formatNumber(value)} cliques`}><i style={{ height: `${value ? Math.max(7, value / dayMaximum * 100) : 2}%` }} /><small>{index % 5 === 0 || index === dailyValues.length - 1 ? index + 1 : ""}</small></span>)}</div>
+        <AreaLineChart points={dailyPoints} ariaLabel={`Atividade diária em ${monthNames[selectedMonth]}`} />
       </article>
-      <article className="hourly-heatmap-card">
+      <article className="hourly-heatmap-card" data-glow>
         <div className="chart-title-row"><div><p className="eyebrow">Ritmo do mês</p><h4>Atividade por horário</h4></div><span>{hourlyValues[peakHourIndex] ? `Pico às ${String(peakHourIndex).padStart(2, "0")}h` : "Sem registros"}</span></div>
-        <div className="hourly-heatmap" aria-label={`Atividade por horário em ${monthNames[selectedMonth]}`}>{hourlyValues.map((value, hour) => <span key={hour} title={`${String(hour).padStart(2, "0")}h: ${formatNumber(value)} cliques`} style={{ opacity: value ? .24 + value / hourMaximum * .76 : .1 }}><b>{String(hour).padStart(2, "0")}</b><small>{value ? formatCompactNumber(value) : "—"}</small></span>)}</div>
+        <BarChart points={hourlyPoints} ariaLabel={`Atividade por horário em ${monthNames[selectedMonth]}`} />
       </article>
     </div>
   </section>;

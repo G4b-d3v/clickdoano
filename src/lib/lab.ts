@@ -1,17 +1,26 @@
 export const LAB_SAVE_KEY = "clickdoano-lab-v2";
 const OFFLINE_CAP_SECONDS = 4 * 60 * 60;
 const BASE_OFFLINE_EFFICIENCY = 0.7;
-const REBIRTH_TARGET = 5_000_000_000;
+const REBIRTH_TARGET = 10_000_000_000;
 const CONTRACT_WINDOW_MS = 12 * 60 * 60 * 1_000;
 const BASE_SURGE_DURATION_MS = 30_000;
+const ANOMALY_PENDING_MS = 45_000;
+const ANOMALY_ACTIVE_MS = 3 * 60 * 1_000;
+const ANOMALY_MIN_DELAY_MS = 5 * 60 * 1_000;
+const ANOMALY_DELAY_RANGE_MS = 3 * 60 * 1_000;
 
 export type GeneratorId = "cursor" | "spring" | "orbit" | "factory" | "drone" | "reactor" | "constellation" | "singularity" | "calibrator" | "orbital" | "photon" | "archive";
 export type ResearchId = "focus" | "calibration" | "relay" | "harmonics" | "compression" | "capacitor" | "offline" | "resonance" | "afterglow" | "blueprint" | "continuity" | "singularity";
 export type LabSpecialization = "manual" | "automation" | null;
 export type BuyMode = 1 | 10 | "max";
+export type AnomalyEffect = "manual" | "automation";
+export type LabAnomaly =
+  | { id: string; status: "pending"; expiresAt: number }
+  | { id: string; status: "active"; effect: AnomalyEffect; endsAt: number };
+export type LabSynergy = { id: string; name: string; description: string; active: boolean };
 
 export type LabState = {
-  version: 5;
+  version: 6;
   crystals: number;
   totalGenerated: number;
   runGenerated: number;
@@ -34,6 +43,12 @@ export type LabState = {
   surgeCharge: number;
   surgeUntil: number;
   specialization: LabSpecialization;
+  timePlayedSeconds: number;
+  bestProductionPerSecond: number;
+  offlineGenerated: number;
+  anomaliesResolved: number;
+  nextAnomalyAt: number;
+  anomaly: LabAnomaly | null;
 };
 
 export type GeneratorDefinition = {
@@ -93,16 +108,18 @@ export const labPhases: LabPhase[] = [
   { id: "steady", title: "Ritmo estável", description: "Alcance 25 cargas por segundo.", target: 25, current: productionPerSecond },
   { id: "choice", title: "Escolha de método", description: "Produza 25 mil cargas e defina uma especialização.", target: 25_000, current: (state) => state.specialization ? 25_000 : Math.min(state.totalGenerated, 24_999) },
   { id: "network", title: "Operação em escala", description: "Alcance 1.000 cargas por segundo.", target: 1_000, current: productionPerSecond },
-  { id: "rebirth", title: "Primeiro ciclo completo", description: "Produza 5 bilhões nesta rodada e prepare o renascimento.", target: REBIRTH_TARGET, current: (state) => state.runGenerated }
+  { id: "rebirth", title: "Primeiro ciclo completo", description: "Produza 10 bilhões nesta rodada e prepare o renascimento.", target: REBIRTH_TARGET, current: (state) => state.runGenerated }
 ];
 
 export function createLabState(): LabState {
   const now = Date.now();
   return {
-    version: 5, crystals: 0, totalGenerated: 0, runGenerated: 0, totalTaps: 0, cores: 0, rebirths: 0,
+    version: 6, crystals: 0, totalGenerated: 0, runGenerated: 0, totalTaps: 0, cores: 0, rebirths: 0,
     generators: { ...emptyGenerators }, research: { ...emptyResearch }, achievements: [], completedContracts: [],
     contractWindowKey: getContractWindow(now).key, contractTaps: 0, contractGenerated: 0, contractSurges: 0, lastActiveAt: now, lastTapAt: 0,
-    bestStreak: 0, currentStreak: 0, precision: 0, surgeCharge: 0, surgeUntil: 0, specialization: null
+    bestStreak: 0, currentStreak: 0, precision: 0, surgeCharge: 0, surgeUntil: 0, specialization: null,
+    timePlayedSeconds: 0, bestProductionPerSecond: 0, offlineGenerated: 0, anomaliesResolved: 0,
+    nextAnomalyAt: scheduleNextAnomaly(now), anomaly: null
   };
 }
 
@@ -110,10 +127,24 @@ function finiteNumber(value: unknown, fallback = 0) {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : fallback;
 }
 
+function scheduleNextAnomaly(now: number, randomValue = Math.random()) {
+  return now + ANOMALY_MIN_DELAY_MS + Math.floor(Math.min(1, Math.max(0, randomValue)) * ANOMALY_DELAY_RANGE_MS);
+}
+
+function hydrateAnomaly(value: unknown): LabAnomaly | null {
+  if (!value || typeof value !== "object") return null;
+  const anomaly = value as Partial<LabAnomaly>;
+  const expiresAt = finiteNumber("expiresAt" in anomaly ? anomaly.expiresAt : 0);
+  const endsAt = finiteNumber("endsAt" in anomaly ? anomaly.endsAt : 0);
+  if (anomaly.status === "pending" && typeof anomaly.id === "string" && expiresAt > 0) return { id: anomaly.id, status: "pending", expiresAt };
+  if (anomaly.status === "active" && typeof anomaly.id === "string" && (anomaly.effect === "manual" || anomaly.effect === "automation") && endsAt > 0) return { id: anomaly.id, status: "active", effect: anomaly.effect, endsAt };
+  return null;
+}
+
 function hydrate(value: Partial<LabState>): LabState {
   const base = createLabState();
   return {
-    ...base, ...value, version: 5,
+    ...base, ...value, version: 6,
     crystals: finiteNumber(value.crystals), totalGenerated: finiteNumber(value.totalGenerated),
     runGenerated: finiteNumber(value.runGenerated ?? value.totalGenerated), totalTaps: finiteNumber(value.totalTaps),
     cores: finiteNumber(value.cores), rebirths: finiteNumber(value.rebirths),
@@ -126,22 +157,12 @@ function hydrate(value: Partial<LabState>): LabState {
     lastTapAt: finiteNumber(value.lastTapAt), bestStreak: finiteNumber(value.bestStreak), currentStreak: finiteNumber(value.currentStreak),
     precision: Math.min(100, finiteNumber(value.precision)), surgeCharge: Math.min(100, finiteNumber(value.surgeCharge)),
     surgeUntil: finiteNumber(value.surgeUntil),
-    specialization: value.specialization === "manual" || value.specialization === "automation" ? value.specialization : null
+    specialization: value.specialization === "manual" || value.specialization === "automation" ? value.specialization : null,
+    timePlayedSeconds: finiteNumber(value.timePlayedSeconds), bestProductionPerSecond: finiteNumber(value.bestProductionPerSecond),
+    offlineGenerated: finiteNumber(value.offlineGenerated), anomaliesResolved: finiteNumber(value.anomaliesResolved),
+    nextAnomalyAt: finiteNumber(value.nextAnomalyAt, base.nextAnomalyAt), anomaly: hydrateAnomaly(value.anomaly)
   };
 }
-
-export function loadLabSession() {
-  try {
-    const stored = window.localStorage.getItem(LAB_SAVE_KEY);
-    if (!stored) return { state: createLabState(), offlineAmount: 0, offlineSeconds: 0 };
-    return applyOfflineGain(hydrate(JSON.parse(stored) as Partial<LabState>));
-  } catch {
-    return { state: createLabState(), offlineAmount: 0, offlineSeconds: 0 };
-  }
-}
-
-export function loadLabState() { return loadLabSession().state; }
-export function saveLabState(state: LabState) { window.localStorage.setItem(LAB_SAVE_KEY, JSON.stringify({ ...state, lastActiveAt: Date.now() })); }
 
 export function formatNumber(value: number, fractionDigits = 0) {
   return value.toLocaleString("pt-BR", { maximumFractionDigits: fractionDigits });
@@ -183,10 +204,26 @@ export function generatorPurchaseQuote(state: LabState, definition: GeneratorDef
 export function generatorCount(state: LabState) { return Object.values(state.generators).reduce((sum, value) => sum + value, 0); }
 export function researchCount(state: LabState) { return Object.values(state.research).filter(Boolean).length; }
 
+export function getLabSynergies(state: LabState): LabSynergy[] {
+  return [
+    { id: "manual-rhythm", name: "Ritmo calibrado", description: "Ponteira e Dínamo no nível 10: coletas manuais +25%.", active: state.generators.cursor >= 10 && state.generators.spring >= 10 },
+    { id: "resonant-circuit", name: "Circuito ressonante", description: "Dínamo e Bobina no nível 25: produção dessas famílias x2.", active: state.generators.spring >= 25 && state.generators.orbit >= 25 },
+    { id: "synchronized-line", name: "Linha sincronizada", description: "Bobina e Linha no nível 25: produção automática global +20%.", active: state.generators.orbit >= 25 && state.generators.factory >= 25 },
+    { id: "thermal-network", name: "Rede térmica", description: "Coletores e Câmara no nível 10: Sobrecarga passa para x3.", active: state.generators.drone >= 10 && state.generators.reactor >= 10 },
+    { id: "autonomous-matrix", name: "Matriz autônoma", description: "Matriz e Núcleo no nível 10: produção offline por até seis horas.", active: state.generators.constellation >= 10 && state.generators.singularity >= 10 },
+    { id: "orbital-mesh", name: "Malha orbital", description: "Banco e Rede orbital no nível 10: produção automática global +35%.", active: state.generators.calibrator >= 10 && state.generators.orbital >= 10 }
+  ];
+}
+
+function hasSynergy(state: LabState, id: string) {
+  return getLabSynergies(state).some((synergy) => synergy.id === id && synergy.active);
+}
+
 function moduleProduction(state: LabState) {
   return generators.reduce((sum, definition) => {
     const level = state.generators[definition.id];
-    return sum + definition.production * level * generatorMilestoneMultiplier(level);
+    const resonanceMultiplier = hasSynergy(state, "resonant-circuit") && (definition.id === "spring" || definition.id === "orbit") ? 2 : 1;
+    return sum + definition.production * level * generatorMilestoneMultiplier(level) * resonanceMultiplier;
   }, 0);
 }
 
@@ -196,17 +233,21 @@ export function productionPerSecond(state: LabState, now = Date.now()) {
     (state.research.continuity ? 1.6 : 1) * (state.research.singularity ? 2.25 : 1);
   const permanentMultiplier = 1 + state.cores * 0.08;
   const specializationMultiplier = state.specialization === "automation" ? 1.35 : 1;
-  const surgeMultiplier = state.surgeUntil > now ? 2.5 : 1;
-  return moduleProduction(state) * researchMultiplier * permanentMultiplier * specializationMultiplier * surgeMultiplier;
+  const synergyMultiplier = (hasSynergy(state, "synchronized-line") ? 1.2 : 1) * (hasSynergy(state, "orbital-mesh") ? 1.35 : 1);
+  const surgeMultiplier = state.surgeUntil > now ? hasSynergy(state, "thermal-network") ? 3 : 2.5 : 1;
+  const anomalyMultiplier = state.anomaly?.status === "active" && state.anomaly.effect === "automation" && state.anomaly.endsAt > now ? 2 : 1;
+  return moduleProduction(state) * researchMultiplier * permanentMultiplier * specializationMultiplier * synergyMultiplier * surgeMultiplier * anomalyMultiplier;
 }
 
 export function precisionMultiplier(state: LabState) { return 1 + Math.floor(state.precision / 20) * (state.research.calibration ? 0.15 : 0.1); }
 
-export function tapValue(state: LabState) {
+export function tapValue(state: LabState, now = Date.now()) {
   const cursorLevel = state.generators.cursor;
   const cursorBonus = cursorLevel * generatorMilestoneMultiplier(cursorLevel);
   const base = 1 + cursorBonus + (state.research.focus ? 3 : 0) + (state.research.afterglow ? state.rebirths * 4 : 0);
-  return base * precisionMultiplier(state) * (state.specialization === "manual" ? 1.75 : 1);
+  const synergyMultiplier = hasSynergy(state, "manual-rhythm") ? 1.25 : 1;
+  const anomalyMultiplier = state.anomaly?.status === "active" && state.anomaly.effect === "manual" && state.anomaly.endsAt > now ? 3 : 1;
+  return base * precisionMultiplier(state) * (state.specialization === "manual" ? 1.75 : 1) * synergyMultiplier * anomalyMultiplier;
 }
 
 function gain(state: LabState, amount: number, countForContract = true) {
@@ -221,17 +262,26 @@ function gain(state: LabState, amount: number, countForContract = true) {
 
 export function applyOfflineGain(state: LabState) {
   const now = Date.now();
-  const offlineSeconds = Math.max(0, Math.min(OFFLINE_CAP_SECONDS, Math.floor((now - state.lastActiveAt) / 1_000)));
-  const stableState = { ...state, surgeUntil: 0 };
+  const offlineCap = hasSynergy(state, "autonomous-matrix") ? 6 * 60 * 60 : OFFLINE_CAP_SECONDS;
+  const offlineSeconds = Math.max(0, Math.min(offlineCap, Math.floor((now - state.lastActiveAt) / 1_000)));
+  const stableState = { ...state, surgeUntil: 0, anomaly: null };
   const offlineEfficiency = stableState.research.offline ? 0.9 : BASE_OFFLINE_EFFICIENCY;
   const offlineAmount = productionPerSecond(stableState, now) * offlineSeconds * offlineEfficiency;
-  return { state: withAchievements({ ...gain(stableState, offlineAmount), lastActiveAt: now }), offlineAmount, offlineSeconds };
+  return { state: withAchievements({ ...gain(stableState, offlineAmount), offlineGenerated: stableState.offlineGenerated + offlineAmount, lastActiveAt: now }), offlineAmount, offlineSeconds };
+}
+
+function advanceAnomaly(state: LabState, now: number) {
+  if (state.anomaly?.status === "pending" && state.anomaly.expiresAt <= now) return { ...state, anomaly: null, nextAnomalyAt: scheduleNextAnomaly(now) };
+  if (state.anomaly?.status === "active" && state.anomaly.endsAt <= now) return { ...state, anomaly: null };
+  if (!state.anomaly && state.nextAnomalyAt <= now) return { ...state, anomaly: { id: `anomaly-${now}`, status: "pending" as const, expiresAt: now + ANOMALY_PENDING_MS } };
+  return state;
 }
 
 export function tickLab(state: LabState, seconds = 1, now = Date.now()) {
-  const current = refreshContractWindow(state, now);
+  const current = advanceAnomaly(refreshContractWindow(state, now), now);
   const precision = now - current.lastTapAt > 1_500 ? Math.max(0, current.precision - seconds * 2.5) : current.precision;
-  return withAchievements({ ...gain(current, productionPerSecond(current, now) * seconds), precision, lastActiveAt: now });
+  const pps = productionPerSecond(current, now);
+  return withAchievements({ ...gain(current, pps * seconds), precision, timePlayedSeconds: current.timePlayedSeconds + seconds, bestProductionPerSecond: Math.max(current.bestProductionPerSecond, pps), lastActiveAt: now });
 }
 
 export function tapLab(state: LabState, now = Date.now()) {
@@ -245,8 +295,24 @@ export function tapLab(state: LabState, now = Date.now()) {
   const next = gain({
     ...prepared, totalTaps: prepared.totalTaps + 1, contractTaps: prepared.contractTaps + 1,
     surgeCharge: Math.min(100, prepared.surgeCharge + 1), lastTapAt: now, lastActiveAt: now
-  }, tapValue(prepared));
+  }, tapValue(prepared, now));
   return withAchievements(next);
+}
+
+export function resolveAnomaly(state: LabState, effect: AnomalyEffect, now = Date.now(), randomValue = Math.random()): LabState {
+  if (state.anomaly?.status !== "pending" || state.anomaly.expiresAt <= now) return state;
+  return {
+    ...state,
+    anomaly: { id: state.anomaly.id, status: "active", effect, endsAt: now + ANOMALY_ACTIVE_MS },
+    anomaliesResolved: state.anomaliesResolved + 1,
+    nextAnomalyAt: scheduleNextAnomaly(now, randomValue)
+  };
+}
+
+export function anomalySecondsRemaining(state: LabState, now = Date.now()) {
+  if (!state.anomaly) return 0;
+  const endsAt = state.anomaly.status === "pending" ? state.anomaly.expiresAt : state.anomaly.endsAt;
+  return Math.max(0, Math.ceil((endsAt - now) / 1_000));
 }
 
 export function activateSurge(state: LabState, now = Date.now()) {
@@ -296,7 +362,9 @@ export function rebirthLab(state: LabState) {
   return withAchievements({
     ...createLabState(), crystals: startingCrystals, totalGenerated: state.totalGenerated, totalTaps: state.totalTaps,
     cores: state.cores + reward, rebirths: state.rebirths + 1, achievements: state.achievements,
-    completedContracts: state.completedContracts, bestStreak: state.bestStreak, research: permanentResearch
+    completedContracts: state.completedContracts, bestStreak: state.bestStreak, research: permanentResearch,
+    timePlayedSeconds: state.timePlayedSeconds, bestProductionPerSecond: state.bestProductionPerSecond,
+    offlineGenerated: state.offlineGenerated, anomaliesResolved: state.anomaliesResolved
   });
 }
 
@@ -396,11 +464,11 @@ function withAchievements(state: LabState) {
 export function importLabState(raw: string): LabState | null {
   try {
     const parsed = JSON.parse(raw) as Omit<Partial<LabState>, "version"> & { version?: number };
-    const supportedVersion = parsed.version === 2 || parsed.version === 3 || parsed.version === 4 || parsed.version === 5;
+    const supportedVersion = parsed.version === 2 || parsed.version === 3 || parsed.version === 4 || parsed.version === 5 || parsed.version === 6;
     return supportedVersion && parsed.generators && parsed.research ? hydrate(parsed as Partial<LabState>) : null;
   } catch { return null; }
 }
 
-export function exportLabState(state: LabState) { return JSON.stringify({ ...state, lastActiveAt: Date.now() }, null, 2); }
+export function serializeLabState(state: LabState) { return JSON.stringify({ ...state, version: 6, lastActiveAt: Date.now() }); }
 export const rebirthTarget = REBIRTH_TARGET;
 export const surgeDurationSeconds = BASE_SURGE_DURATION_MS / 1_000;

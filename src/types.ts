@@ -19,6 +19,21 @@ export type MissionSnapshot = {
   updatedAt?: Date;
 };
 
+export type SessionMetrics = {
+  acceptedClicks: number;
+  confirmedClicks: number;
+  currentCps: number;
+  peakCps: number;
+  startedAt: number;
+};
+
+export type ChartPoint = {
+  key: string;
+  label: string;
+  value: number;
+  detail?: string;
+};
+
 export type Announcement = {
   enabled: boolean;
   id: string;

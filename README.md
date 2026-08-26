@@ -20,7 +20,9 @@ O projeto utiliza React, TypeScript, Vite e Firebase. A versão pública está d
 
 O botão responde imediatamente e envia os cliques aceitos ao Firestore em lotes de até 250 a cada cinco segundos. A autenticação é anônima e o placar exibe somente dados agregados. A contagem visível recomeça a cada ano; documentos anuais separados preservam os totais mensais, diários e horários sem concentrar todo o arquivo em um único registro.
 
-O limite local é adaptativo: ritmos irregulares recebem até 50 cliques por segundo; sequências quase idênticas por várias amostras recebem temporariamente 12 cliques por segundo. A classificação usa apenas intervalos mantidos na memória da página. Ela reduz abuso casual, mas não substitui validação autoritativa em um backend dedicado.
+O limite local é adaptativo: sequências compatíveis com automação podem receber temporariamente um teto muito menor e um intervalo adicional entre cliques aceitos. A classificação usa apenas amostras mantidas na memória da página. Ela reduz abuso casual, mas não substitui validação autoritativa em um backend dedicado.
+
+O Click Lab usa um save assíncrono de versão 6 no IndexedDB, cifrado com AES-GCM e uma `CryptoKey` não exportável vinculada ao navegador. Backups `.cdasave` usam senha obrigatória, PBKDF2-SHA256 e AES-GCM; a senha não é persistida nem possui recuperação.
 
 ### Click Lab
 
