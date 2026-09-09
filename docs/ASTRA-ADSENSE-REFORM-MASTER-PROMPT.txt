@@ -1,0 +1,1561 @@
+CLICK DO ANO — MASTER PROMPT PARA GPT-6 ASTRA
+REFORMA COMPLETA DO SITE PARA ELEVAR VALOR, QUALIDADE, INDEXAÇÃO E READINESS PARA ADSENSE
+
+IMPORTANTE
+==========
+Este documento deve ser entregue integralmente ao GPT-6 Astra como instrução de trabalho.
+O objetivo NÃO é “enganar o AdSense”, fabricar páginas para aprovação ou produzir conteúdo em massa por IA.
+O objetivo é transformar o Click do Ano em um produto web que tenha valor editorial e interativo real,
+seja compreensível por pessoas e crawlers, exponha conteúdo próprio, seja tecnicamente robusto,
+preserve sua identidade e tenha uma arquitetura coerente para monetização futura.
+
+Nenhuma implementação deve prometer aprovação do AdSense. A decisão final é do Google.
+A meta correta é: construir um site que valha a pena visitar mesmo se nunca existisse anúncio algum.
+
+========================================================================
+1. IDENTIDADE CENTRAL DO PRODUTO
+========================================================================
+
+Nome: Click do Ano
+Deploy atual conhecido: https://clickdoano.web.app
+
+Conceito:
+- existe um botão;
+- pessoas reais clicam;
+- todo clique entra no mesmo contador;
+- o contador representa o ano corrente;
+- na virada, o resultado daquele ano é congelado;
+- um novo ano começa em zero;
+- o Click Lab é um incremental individual separado do placar global.
+
+Frases existentes:
+“Quantos cliques cabem em um ano?”
+“Um botão. Um ano inteiro.”
+“Um número construído por todo mundo.”
+
+A síntese estratégica da pesquisa é:
+
+UM BOTÃO PARA TODO MUNDO.
+UM LABORATÓRIO PARA QUEM FICOU.
+UM ARQUIVO PARA PROVAR QUE ACONTECEU.
+
+Posicionamento recomendado:
+“LABORATÓRIO VIVO DENTRO DE UM MONUMENTO ANUAL”.
+
+Hierarquia:
+CLICK DO ANO -> experimento coletivo anual
+PLACAR -> ritual público simples
+CLICK LAB -> jogo individual profundo
+OBSERVATÓRIO -> dados vivos e fenômenos
+ARQUIVO -> memória permanente
+DEVLOG -> transparência real de desenvolvimento
+FENÔMENOS GLOBAIS -> conexão narrativa entre comunidade, placar e Lab
+
+========================================================================
+2. DIFERENCIAL
+========================================================================
+
+O Click do Ano não deve competir com Cookie Clicker ou Antimatter Dimensions na pergunta
+“qual jogo tem mais multiplicadores?”.
+
+O diferencial é:
+TEMPO REAL IRREVERSÍVEL + ESTADO COLETIVO + PROGRESSO INDIVIDUAL + ARQUIVO.
+
+Cookie Clicker e Antimatter Dimensions são principalmente jornadas pessoais.
+O Click do Ano acontece dentro de um ano real compartilhado com outras pessoas.
+
+2026 termina.
+O número congela.
+Aquela história não pode ser reproduzida exatamente.
+2027 começa.
+O Click Lab do jogador pode continuar.
+O placar do ano anterior não.
+
+Esse princípio deve orientar todo o redesign.
+
+========================================================================
+3. MOTIVO DA REFORMA
+========================================================================
+
+O AdSense marcou o site como:
+“Conteúdo de baixo valor”.
+
+O ads.txt foi reconhecido como autorizado.
+
+Não tratar ads.txt como o principal problema.
+
+Hipótese mais plausível:
+há bastante software/interatividade, mas pouco publisher-content persistente, substancial
+e editorialmente valioso exposto em páginas públicas.
+
+Problema adicional:
+muitas rotas são app-shell React; no HTML inicial pode existir pouco além de <div id="root">.
+Google consegue renderizar JavaScript, mas a própria documentação do Google recomenda
+SSR/prerender quando apropriado para disponibilizar conteúdo mais cedo para usuários e crawlers.
+
+Portanto:
+o valor do projeto deve existir no HTML, não apenas depois de o React executar.
+
+========================================================================
+4. PRINCÍPIO PEOPLE-FIRST
+========================================================================
+
+Toda página editorial precisa responder:
+“Por que uma pessoa visitaria isto se Google e AdSense não existissem?”
+
+Se não houver boa resposta, não criar.
+
+Priorizar:
+- experiência de primeira mão;
+- dados próprios;
+- explicações úteis;
+- autoria clara;
+- propósito claro;
+- informação substancial;
+- histórico real;
+- decisões reais do projeto.
+
+NÃO fazer:
+- 300 artigos gerados por IA;
+- keyword stuffing;
+- “10 benefícios de clicar”;
+- posts genéricos sobre jogos;
+- páginas doorway;
+- texto duplicado;
+- copy artificial só para volume;
+- conteúdo copiado;
+- páginas diárias vazias;
+- mocks em produção.
+
+========================================================================
+5. NOVA ARQUITETURA DO SITE
+========================================================================
+
+Estrutura recomendada:
+
+/
+Início
+
+/jogar/
+Placar global
+
+/click-lab/
+Click Lab
+
+/observatorio/
+Dados atuais, ritmo, marcos e fenômenos
+
+/arquivo/
+Índice histórico
+
+/arquivo/2026/
+Visão geral anual
+
+/arquivo/2026/<mes>/
+Visão mensal
+
+/arquivo/2026/marcos/
+Milestones coletivos
+
+/arquivo/2026/cronologia/
+Acontecimentos do ano
+
+/como-funciona/
+Visão geral
+
+/como-funciona/placar/
+Contagem, integridade, sincronização, anti-abuso
+
+/como-funciona/click-lab/
+Guia do jogo
+
+/como-funciona/privacidade-e-save/
+Save local, IndexedDB, privacidade
+
+/devlog/
+Índice
+
+/devlog/<slug>/
+Posts reais de desenvolvimento
+
+/novidades/
+Índice de releases/acontecimentos
+
+/novidades/<slug>/
+Página individual
+
+/sobre/
+/faq/
+/privacidade/
+/termos/
+
+Não criar tudo de uma vez se isso reduzir qualidade. Preparar a arquitetura primeiro.
+
+========================================================================
+6. NAVEGAÇÃO
+========================================================================
+
+Header principal:
+Início
+Placar
+Click Lab
+Observatório
+Arquivo
+Devlog
+Sobre
+
+Secundário:
+Como funciona
+FAQ
+Novidades
+Privacidade
+Termos
+
+Mobile:
+menu simples e compacto.
+
+Placar e Lab não podem ficar escondidos atrás da camada editorial.
+
+========================================================================
+7. HOME — RECONSTRUÇÃO
+========================================================================
+
+Objetivo:
+uma pessoa entende em ~5 segundos que todo mundo está aumentando o mesmo número até o fim do ano.
+
+Bloco 1 — Hero
+“Quantos cliques cabem em um ano?”
+[TOTAL ATUAL]
+[SOMAR MEU CLIQUE]
+Countdown para 31/12
+Texto curto:
+“Cada clique entra no mesmo placar. Na virada, o resultado de 2026 é congelado e entra no Arquivo.”
+
+Bloco 2 — Agora
+- cliques hoje;
+- cliques esta semana;
+- pessoas presentes;
+- próximo marco;
+- missão horária;
+- tendência.
+
+Bloco 3 — O experimento
+- um placar;
+- um ano;
+- sem ranking individual;
+- sem compra de cliques;
+- sessão técnica anônima.
+
+Bloco 4 — O ano até agora
+- total;
+- melhor dia;
+- melhor mês;
+- recorde horário;
+- marco recente;
+- link para Observatório.
+
+Bloco 5 — Click Lab
+“Quer ir além do botão?”
+Explicação breve, sem despejar toda a árvore de sistemas.
+
+Bloco 6 — Últimos acontecimentos
+- marco;
+- release;
+- devlog.
+
+Bloco 7 — Arquivo
+“Quando um ano termina, ele não desaparece.”
+
+Bloco 8 — Sobre
+- origem;
+- autoria;
+- projeto independente.
+
+Bloco 9 — Apoio
+doação discreta, sem copy agressivo.
+
+A Home não deve parecer um blog feito para ads.
+Ela deve parecer um projeto vivo.
+
+========================================================================
+8. /JOGAR/
+========================================================================
+
+Preservar simplicidade radical.
+
+Prioridade:
+TOTAL
+BOTÃO
+FEEDBACK
+MISSÃO
+
+Depois:
+dados complementares.
+
+Não transformar a tela do placar em portal editorial.
+Durante nova avaliação do AdSense, preferir não exibir display ads nesta tela.
+
+========================================================================
+9. /CLICK-LAB/
+========================================================================
+
+Preservar como jogo.
+
+Não encher de artigos durante gameplay.
+Pode ter:
+- help;
+- guia;
+- changelog;
+- links contextuais.
+
+Não usar rewarded ads para:
+- Núcleos;
+- Cristais;
+- power;
+- prestige;
+- tempo offline;
+- multiplicadores.
+
+Isso conflita com a filosofia de igualdade.
+
+========================================================================
+10. OBSERVATÓRIO
+========================================================================
+
+Criar uma página forte de data storytelling.
+
+Seções possíveis:
+
+AGORA
+- total;
+- pessoas presentes;
+- ritmo/minuto;
+- missão.
+
+HOJE
+- cliques;
+- maior hora;
+- comparação com ontem;
+- curva horária.
+
+SEMANA
+- gráfico;
+- melhor dia;
+- média.
+
+MÊS
+- total;
+- tendência;
+- projeção.
+
+MARCOS
+- último;
+- próximo;
+- distância.
+
+FENÔMENOS
+- eventos coletivos.
+
+Todo número deve vir de dados reais.
+Se não houver dado:
+mostrar “Dados ainda não disponíveis.”
+Nunca inventar.
+
+========================================================================
+11. ARQUIVO
+========================================================================
+
+O Arquivo deve ser produto principal, não rodapé.
+
+Por ano:
+/arquivo/2026/
+
+Conteúdo:
+- número final ou atual;
+- status: em andamento / encerrado;
+- cronologia;
+- total por mês;
+- melhor mês;
+- melhor dia;
+- melhor hora;
+- milestones;
+- fenômenos;
+- mudanças importantes;
+- gráficos;
+- retrospectiva editorial;
+- links para meses;
+- links para devlogs.
+
+No ano em andamento:
+“dados provisórios”.
+
+No ano encerrado:
+conteúdo congelado/versionado.
+
+========================================================================
+12. PÁGINAS MENSAIS
+========================================================================
+
+Exemplo:
+/arquivo/2026/setembro/
+
+Incluir:
+- total;
+- mudança vs mês anterior;
+- melhor dia;
+- distribuição semanal;
+- ritmo;
+- milestones;
+- acontecimentos;
+- releases daquele mês;
+- gráficos;
+- narrativa curta baseada em fatos.
+
+Não criar páginas diárias em massa se não houver valor real.
+
+========================================================================
+13. DEVLOG
+========================================================================
+
+Grande oportunidade de conteúdo próprio.
+
+Posts apenas quando baseados em fatos/trabalho real.
+
+Exemplos:
+- Por que o Click do Ano não tem leaderboard
+- O bug da tela branca e o que aprendemos
+- Por que o Click Lab ficou automático demais
+- Como balanceamos um incremental
+- Como funciona o save local
+- Por que usamos Firebase
+- Como nasceu o Arquivo anual
+- O primeiro playtest de 3 horas
+- Como nasceu a Matriz Quântica
+- Por que o ano zera, mas o Lab não
+- Como evitamos pay-to-win
+- Como protegemos o placar
+
+Cada post:
+- problema;
+- contexto;
+- decisão;
+- trade-offs;
+- resultado;
+- screenshots/diagramas quando útil;
+- autoria.
+
+========================================================================
+14. NOVIDADES
+========================================================================
+
+Não ser apenas uma lista de cards.
+
+Updates importantes devem ter URL própria:
+/novidades/<slug>/
+
+Conteúdo:
+- o que mudou;
+- por que;
+- screenshots;
+- impacto;
+- problemas conhecidos.
+
+========================================================================
+15. COMO FUNCIONA
+========================================================================
+
+Conteúdo útil:
+- o que é o placar;
+- quando começa e termina;
+- fuso;
+- sincronização;
+- o que conta;
+- anti-abuso;
+- Click Lab;
+- diferença entre Lab e placar;
+- privacidade;
+- save;
+- anúncios/doações;
+- mudança de ano.
+
+========================================================================
+16. FAQ
+========================================================================
+
+Perguntas reais:
+- Meu Click Lab aumenta o placar?
+- Comprar/doar dá vantagem?
+- Preciso criar conta?
+- O que acontece em 1º de janeiro?
+- Meu Click Lab zera?
+- Por que meus cliques podem ser limitados?
+- Como funciona o save?
+- Posso abrir em duas abas?
+- Por que Firebase?
+- Como os anúncios funcionam?
+
+Respostas baseadas no comportamento real do código.
+
+========================================================================
+17. SOBRE E AUTORIA
+========================================================================
+
+Sobre:
+- propósito;
+- origem;
+- autoria;
+- projeto independente;
+- princípios;
+- contato;
+- compromisso sem pay-to-win;
+- transparência.
+
+Não inventar equipe.
+
+Posts:
+Por Gabriel
+Publicado em...
+Atualizado em...
+
+Não inventar biografia.
+
+========================================================================
+18. DADOS E CONTEÚDO
+========================================================================
+
+Boa automação:
+- gráficos;
+- somatórios;
+- recordes;
+- datas;
+- milestones;
+- tabelas.
+
+Má automação:
+frases interpretativas não suportadas por dados.
+
+NUNCA inventar:
+- histórico;
+- recordes;
+- cliques;
+- datas;
+- crescimento;
+- pessoas presentes.
+
+Mocks somente em dev/teste.
+
+========================================================================
+19. PRERENDER / SSG / SSR
+========================================================================
+
+Páginas editoriais prioritárias devem chegar com HTML real:
+
+/
+/sobre/
+/como-funciona/
+/faq/
+/arquivo/
+/arquivo/2026/
+/devlog/
+/novidades/
+
+Astra deve comparar:
+A. Vite prerender;
+B. SSG;
+C. SSR parcial;
+D. outra solução leve.
+
+Não migrar framework inteiro por impulso.
+
+Rotas altamente interativas podem continuar client-heavy:
+/jogar/
+/click-lab/
+/observatorio/ em partes ao vivo.
+
+Mesmo assim, fornecer shell/meta útil.
+
+========================================================================
+20. HTML SEMÂNTICO
+========================================================================
+
+Usar:
+<header>
+<nav>
+<main>
+<article>
+<section>
+<aside>
+<footer>
+
+h1 único por página.
+Hierarquia h2/h3 coerente.
+Links reais com <a href>.
+Não transformar navegação inteira em onClick.
+
+========================================================================
+21. SEO TÉCNICO
+========================================================================
+
+Cada rota:
+- title único;
+- meta description única;
+- canonical correto;
+- Open Graph;
+- URL estável;
+- h1;
+- texto visível;
+- links internos;
+- indexabilidade correta.
+
+Exemplos de title:
+“Click do Ano — quantos cliques cabem em 2026?”
+“Placar 2026 — Click do Ano”
+“Observatório — Click do Ano 2026”
+“Arquivo de 2026 — Click do Ano”
+“Como funciona o placar — Click do Ano”
+“Devlog — Click do Ano”
+
+Não canonicalizar tudo para a Home.
+
+========================================================================
+22. STRUCTURED DATA
+========================================================================
+
+Usar apenas quando fizer sentido:
+Home -> WebSite
+Sobre -> Person/Organization conforme verdade
+Devlog -> BlogPosting/Article
+Arquivo -> CollectionPage/Dataset se apropriado
+FAQ -> FAQPage somente se conteúdo e política atual permitirem
+
+Não usar schema para manipular rich result.
+
+========================================================================
+23. SITEMAP E ROBOTS
+========================================================================
+
+Sitemap gerado automaticamente.
+Incluir:
+- páginas editoriais;
+- devlogs;
+- novidades;
+- arquivo.
+
+Excluir:
+- debug;
+- preview;
+- páginas sem valor.
+
+lastmod real.
+
+robots:
+permitir crawling do conteúdo público.
+Não bloquear JS/CSS necessário.
+
+Noindex para:
+- debug;
+- testes;
+- previews;
+- páginas de erro.
+
+========================================================================
+24. SEARCH CONSOLE READINESS
+========================================================================
+
+Após deploy:
+- enviar/verificar sitemap;
+- inspecionar URLs;
+- conferir HTML renderizado;
+- canonical;
+- indexabilidade;
+- soft-404;
+- páginas pouco substanciais;
+- cobertura.
+
+Não pedir revisão AdSense imediatamente após publicar.
+Deixar o site estabilizar e ser rastreável.
+
+========================================================================
+25. ADSENSE — PRINCÍPIOS
+========================================================================
+
+AdSense vem depois do valor.
+
+Regras:
+1. não mostrar ads em telas sem publisher-content;
+2. baixa densidade;
+3. anúncio não pode parecer botão;
+4. não interromper gameplay;
+5. monetização não compra poder;
+6. sem ads em erro/loading/consent;
+7. conteúdo é foco.
+
+Após aprovação, considerar display ads em:
+- Arquivo;
+- Devlog;
+- Como funciona;
+- Novidades.
+
+Ser conservador em:
+- Home;
+- Observatório.
+
+Evitar inicialmente:
+- /jogar/
+- /click-lab/
+
+========================================================================
+26. H5 GAMES ADS
+========================================================================
+
+Google possui H5 Games Ads.
+Não ativar automaticamente.
+
+Se futuramente usado:
+- pesquisar requisitos atuais;
+- intersticial só em pausa natural;
+- nunca após cada clique;
+- nunca durante ação intensa;
+- rewarded sem power/progressão.
+
+========================================================================
+27. CONSENTIMENTO E PRIVACIDADE
+========================================================================
+
+Se ads desabilitados:
+não mostrar opção enganosa de publicidade personalizada.
+
+Separar:
+necessary
+analytics
+ads
+
+Política deve explicar:
+- Firebase;
+- sessão anônima;
+- dados agregados;
+- Analytics;
+- AdSense se ativo;
+- IndexedDB;
+- cookies/storage;
+- retenção;
+- contato.
+
+Sem texto jurídico inventado.
+
+Preservar ads.txt correto.
+
+========================================================================
+28. DESIGN
+========================================================================
+
+Não parecer:
+- SaaS genérico;
+- template de startup;
+- clone Cookie Clicker;
+- site feito para ads.
+
+Preservar:
+- identidade própria;
+- botão circular;
+- atmosfera de laboratório/tempo;
+- temas.
+
+Adicionar:
+- Observatório;
+- timeline;
+- Arquivo;
+- visualização de dados.
+
+Criar design tokens:
+colors
+spacing
+radius
+shadow
+typography
+motion
+
+Boa leitura editorial:
+largura ~65–80 caracteres.
+Não usar headline gigante em toda página.
+
+========================================================================
+29. ACESSIBILIDADE
+========================================================================
+
+Obrigatório:
+- contraste;
+- teclado;
+- focus visible;
+- landmarks;
+- labels;
+- aria-live controlado;
+- reduced motion;
+- não depender só de cor;
+- gráficos com tabela/resumo acessível;
+- modais acessíveis.
+
+========================================================================
+30. CORE WEB VITALS
+========================================================================
+
+Metas:
+LCP <= 2.5s
+INP <= 200ms
+CLS <= 0.1
+
+Medir também:
+- bundle;
+- long tasks;
+- hydration;
+- JS execution;
+- images;
+- fonts.
+
+Não carregar engine inteiro do Lab na Home.
+Code split.
+Não carregar Firebase onde não precisa.
+Lazy charts/images.
+
+========================================================================
+31. TELA BRANCA — ESTABILIDADE
+========================================================================
+
+Hipótese forte:
+React.lazy + deploy novo + chunks antigos removidos.
+
+Vite oferece:
+vite:preloadError
+
+Implementar:
+- one-shot recovery;
+- prevenção de loop;
+- marcação por build/session;
+- salvar estado crítico se possível;
+- reload controlado.
+
+Adicionar Error Boundary:
+top-level + Click Lab.
+
+Fallback:
+“Não conseguimos carregar esta parte.”
+[Tentar novamente]
+[Recarregar]
+[Voltar ao placar]
+“Seu save não foi apagado.”
+
+Nunca body vazio.
+
+========================================================================
+32. REVEAL FAIL-OPEN
+========================================================================
+
+Conteúdo visível por padrão.
+
+Se IntersectionObserver falhar:
+perde animação, não perde conteúdo.
+
+Animação é progressive enhancement.
+
+Criar modo seguro:
+?safe=1
+
+Desabilita:
+animations
+glows
+optional charts
+ads
+analytics
+efeitos pesados
+
+Mantém:
+conteúdo
+Lab
+save
+
+========================================================================
+33. SAVE E INDEXEDDB
+========================================================================
+
+Reconstruir robustez:
+- dirty/checkpoint;
+- current + previous;
+- retry;
+- versionchange;
+- blocked;
+- validation;
+- migration;
+- backup;
+- multi-tab.
+
+Autosave:
+não cifrar a cada tick.
+
+Modelo:
+mudou -> dirty
+a cada ~10s -> save se dirty
+prestige/import/unlock crítico -> save imediato
+visibility hidden -> checkpoint
+
+========================================================================
+34. MULTI-TAB
+========================================================================
+
+Usar Web Locks + BroadcastChannel se compatível.
+
+Uma aba writer.
+Outras read-only ou takeover.
+
+Evitar last-writer-wins silencioso.
+
+========================================================================
+35. ENGINE DE TEMPO
+========================================================================
+
+Não usar setInterval como verdade do tempo.
+
+delta = now - lastSimulated
+
+Background/sleep:
+reconciliar.
+
+Offline:
+não simular decisões inéditas.
+
+========================================================================
+36. FIREBASE E PLACAR
+========================================================================
+
+Long-term:
+cliente não deve escrever agregados oficiais diretamente.
+
+Arquitetura:
+browser -> endpoint autoritativo -> validação -> rate limit -> App Check -> counters/shards -> snapshot público
+
+O placar é documento histórico.
+Integridade alta.
+
+Presença:
+avaliar Realtime Database.
+Corrigir cutoff congelado.
+
+Modo degradado:
+Firebase cai -> Home/Arquivo continuam.
+Lab continua local.
+Placar mostra indisponibilidade.
+Nunca tela branca.
+
+========================================================================
+37. CLICK LAB — PRINCÍPIO DE DESIGN
+========================================================================
+
+Problema observado:
+auto-rebirth + multiplicadores acumulados tornaram o jogo effortless.
+
+Regra:
+AUTOMATIZAR O PASSADO.
+NÃO AUTOMATIZAR A FRONTEIRA.
+
+Antes de adicionar mais eras:
+criar simulador headless.
+
+Métricas:
+- time to prestige;
+- resets/h;
+- unlocks;
+- power sources;
+- automation share;
+- decisions/hour;
+- idle duration;
+- overshoot.
+
+========================================================================
+38. ARQUITETURA DE PROGRESSÃO
+========================================================================
+
+Não implementar nove prestiges imediatamente.
+
+Recomendação:
+Bancada
+-> Núcleos
+-> Matriz Quântica
+-> Ruptura Temporal
+-> Arquivo Transfinito
+
+Horizonte/Dobra/Causal/Compilador podem ser subsistemas, não necessariamente moedas.
+
+Regras econômicas:
+- frontier nunca full-auto;
+- automation por mastery;
+- nova era muda regras;
+- old power softcapped;
+- multiplicadores em buckets;
+- nenhuma moeda sem função;
+- nenhuma prestige sem decisão;
+- offline não atravessa conteúdo inédito;
+- progressive disclosure.
+
+Buckets:
+Base
+x Era
+x Build
+x Ativo
+x Maestria
+
+Dentro de bucket:
+somar/softcap quando apropriado.
+
+Núcleos:
+não “+8% para sempre”.
+Usar árvore, ranks, keystones, opportunity cost.
+
+Matriz:
+verbo muda para CONECTAR.
+Topologia com nodes.
+
+Temporal:
+verbo muda para ESCOLHER REGRAS.
+Timelines/challenges.
+
+Challenge:
+prova domínio -> recompensa automação da mecânica antiga.
+
+Big Number:
+usar Decimal apropriada e salvar strings.
+
+========================================================================
+39. FENÔMENOS GLOBAIS
+========================================================================
+
+Conectar placar e Lab narrativamente.
+
+Exemplo:
+10 milhões de cliques
+-> Anomalia Lambda desbloqueada para TODOS.
+
+Não proporcional à contribuição.
+Sem power competitivo.
+
+Social:
+sem leaderboard público.
+
+Preferir:
+“Você estava aqui quando...”
+“Seu primeiro clique...”
+“Você participou de X missões...”
+
+Privado/local.
+
+========================================================================
+40. FIM DE ANO
+========================================================================
+
+Dezembro:
+countdown;
+projeções;
+marcos;
+retrospectiva.
+
+31/12:
+experiência especial.
+
+00:00:
+“2026 terminou com X.”
+“Abrir Arquivo 2026.”
+“2027 começou.”
+
+O placar anual zera.
+O Lab do jogador não.
+
+========================================================================
+41. FONTES PRINCIPAIS DA PESQUISA
+========================================================================
+
+Google Publisher Policies:
+https://support.google.com/publisherpolicies/answer/11112688?hl=en
+
+Google JavaScript SEO:
+https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
+
+Google Helpful Content:
+https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+
+H5 Games Ads:
+https://support.google.com/adsense/answer/9959170?hl=en
+
+Core Web Vitals:
+https://web.dev/articles/vitals
+
+Vite build/preloadError:
+https://vite.dev/guide/build
+
+Firebase Presence:
+https://firebase.google.com/docs/firestore/solutions/presence
+
+Firebase Distributed Counters:
+https://firebase.google.com/docs/firestore/solutions/counters
+
+Web Locks:
+https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API
+
+BroadcastChannel:
+https://developer.mozilla.org/en-US/docs/Web/API/Broadcast_Channel_API
+
+IndexedDB blocked:
+https://developer.mozilla.org/en-US/docs/Web/API/IDBOpenDBRequest/blocked_event
+
+IndexedDB versionchange:
+https://developer.mozilla.org/en-US/docs/Web/API/IDBDatabase/versionchange_event
+
+Universal Paperclips:
+https://www.ycombinator.com/blog/frank-lantz-director-of-nyus-game-center-and-creator-of-universal-paperclips/
+
+One Million Checkboxes:
+https://eieio.games/blog/scaling-one-million-checkboxes/
+
+r/place:
+https://redditinc.com/news/how-we-built-rplace
+
+Antimatter Dimensions challenges:
+https://antimatterdimensions.wiki.gg/wiki/Normal_Challenges
+
+Self-Determination Theory paper:
+https://selfdeterminationtheory.org/SDT/documents/2006_RyanRigbyPrzybylski_MandE.pdf
+
+========================================================================
+42. EXECUÇÃO PELO ASTRA
+========================================================================
+
+FASE 0 — PRESERVAR WORKTREE
+- git status
+- git diff
+- branch
+- commits
+- arquivos locais
+Não apagar mudanças.
+Não reset --hard.
+Worktree atual é fonte de verdade.
+
+FASE 1 — AUDITORIA
+Mapear:
+- rotas;
+- HTML inicial;
+- conteúdo;
+- metadata;
+- ads;
+- Firebase;
+- save;
+- bundles;
+- indexabilidade;
+- bugs.
+
+FASE 2 — ESTABILIDADE
+- Error Boundary
+- vite:preloadError
+- reveal fail-open
+- safe storage
+- save
+- multi-tab
+- modo degradado
+
+FASE 3 — ARQUITETURA EDITORIAL
+- prerender/SSG
+- layout
+- metadata
+- sitemap
+- structured data
+
+FASE 4 — HOME
+Rebuild completo.
+
+FASE 5 — OBSERVATÓRIO
+MVP real.
+
+FASE 6 — ARQUIVO
+2026 + estrutura mensal.
+
+FASE 7 — COMO FUNCIONA / FAQ / SOBRE
+Conteúdo real.
+
+FASE 8 — DEVLOG / NOVIDADES
+URLs individuais.
+
+FASE 9 — ADSENSE READINESS
+- ads.txt
+- policy
+- consent
+- placements
+- indexabilidade
+Não reativar ads automaticamente.
+
+FASE 10 — CLICK LAB
+Simulador + correções econômicas.
+
+FASE 11 — GLOBAL INFRA
+Server authority/presença conforme escopo.
+
+FASE 12 — QA
+E2E
+SEO
+a11y
+performance
+mobile
+failure injection
+
+========================================================================
+43. SUBAGENTES
+========================================================================
+
+SEO Agent:
+rendered HTML, metadata, sitemap, crawl.
+
+Content Agent:
+arquitetura editorial e copy baseada em fatos.
+
+AdSense Agent:
+policy review, placements, consent.
+
+UX Agent:
+navegação, mobile, IA.
+
+Design Agent:
+design system, identidade.
+
+Reliability Agent:
+white screen, chunks, IndexedDB.
+
+Firebase Agent:
+placar, presence, authority.
+
+Game Design Agent:
+Click Lab.
+
+Performance Agent:
+Core Web Vitals e sessões longas.
+
+QA Agent:
+E2E e failure injection.
+
+Meta Agent:
+consolidar decisões, resolver conflitos e integrar.
+
+========================================================================
+44. DOCUMENTOS A GERAR
+========================================================================
+
+docs/REDESIGN-2026.md
+docs/ADSENSE-READINESS.md
+docs/SEO-ARCHITECTURE.md
+docs/CONTENT-ARCHITECTURE.md
+docs/RELIABILITY.md
+docs/CLICK-LAB-BALANCE.md
+docs/DEPLOY-CHECKLIST.md
+
+========================================================================
+45. ADSENSE READINESS REPORT
+========================================================================
+
+Responder:
+- quais páginas têm conteúdo substancial?
+- quais são prerenderizadas?
+- o que crawler sem JS vê?
+- quais são indexáveis?
+- canonical?
+- sitemap?
+- robots?
+- autoria?
+- structured data?
+- ads?
+- páginas sem ads?
+- consent?
+- ads.txt?
+- mobile?
+- a11y?
+- Core Web Vitals?
+- riscos restantes?
+
+========================================================================
+46. QA SEO
+========================================================================
+
+Para cada rota:
+HTTP 200
+title
+description
+canonical
+h1
+body text
+internal links
+indexable
+OG
+schema
+sitemap
+
+Testar “view source” sem JS.
+
+Páginas editoriais devem conter texto real.
+Não apenas <div id="root"></div>.
+
+No-JS:
+gameplay não precisa funcionar;
+conteúdo editorial precisa ser informativo.
+
+========================================================================
+47. QA DE CONTEÚDO
+========================================================================
+
+Para cada página:
+- propósito;
+- conteúdo próprio;
+- não duplicada;
+- não genérica;
+- dados verificáveis;
+- autoria;
+- atualização;
+- links úteis.
+
+Remover AI slop manualmente antes de publicar.
+
+========================================================================
+48. QA DE ANÚNCIOS
+========================================================================
+
+Verificar:
+- não junto de controles enganosos;
+- não em página vazia;
+- não excessivo;
+- não em crash/loading;
+- não durante clique;
+- não intrusivo.
+
+========================================================================
+49. E2E
+========================================================================
+
+Desktop:
+Chromium/Firefox.
+
+Mobile:
+viewport pequeno.
+
+Testes:
+- todas as rotas;
+- stale chunk 404;
+- Firebase offline;
+- IndexedDB error;
+- IntersectionObserver ausente;
+- localStorage exception;
+- save corrupt;
+- two tabs;
+- sleep/resume;
+- no white screen.
+
+========================================================================
+50. LIGHTHOUSE
+========================================================================
+
+Rodar:
+Home
+Arquivo
+Devlog
+Placar
+
+Performance
+Accessibility
+Best Practices
+SEO
+
+Não perseguir score 100 cegamente.
+Corrigir problemas reais.
+
+========================================================================
+51. INTERNAL LINKING
+========================================================================
+
+Home:
+Observatório
+Arquivo
+Como funciona
+Devlog
+
+Arquivo:
+meses
+eventos
+devlogs
+
+Devlog:
+sistemas relacionados.
+
+Breadcrumb:
+Arquivo > 2026 > Setembro
+Devlog > Post
+Como funciona > Placar
+
+========================================================================
+52. 404/CRASH/LOADING
+========================================================================
+
+404:
+Home
+Placar
+Arquivo
+Sem ads.
+
+Crash:
+recovery.
+Sem ads.
+
+Loading:
+skeleton.
+Nunca tela branca.
+
+========================================================================
+53. CACHE E BUILD
+========================================================================
+
+HTML:
+estratégia fresca.
+
+Assets hashados:
+cache longo/immutable conforme arquitetura.
+
+Build metadata:
+version
+git SHA
+build time
+
+Usar em diagnóstico e preload recovery.
+
+========================================================================
+54. MONETIZAÇÃO
+========================================================================
+
+Não depender só de AdSense.
+
+Preservar:
+doação voluntária.
+
+Futuro possível:
+sponsor institucional claramente identificado.
+Cosméticos visuais.
+
+Nenhum power.
+
+========================================================================
+55. DARK PATTERNS
+========================================================================
+
+Rejeitar:
+- streak com punição;
+- countdown comercial falso;
+- botão fechar escondido;
+- ads opt-in enganoso;
+- loot boxes;
+- progressão paga;
+- FOMO comercial.
+
+Eventos ao vivo podem ser especiais,
+mas conteúdo essencial deve entrar no Arquivo.
+
+========================================================================
+56. NORTH STAR
+========================================================================
+
+Não otimizar apenas tempo de sessão.
+
+Pergunta principal:
+“Quantas pessoas escolheram voltar para ver até onde todos chegaram?”
+
+Métricas:
+- retenção;
+- visitas ao Arquivo;
+- participação em marcos;
+- erros por sessão;
+- decisões significativas no Lab;
+- abandono por era;
+- active vs automated progression.
+
+========================================================================
+57. CRITÉRIO DE SUCESSO
+========================================================================
+
+Não basta:
+“agora tem mais texto.”
+
+O resultado precisa ser:
+“agora existe um ecossistema.”
+
+Sucesso:
+- Home rica;
+- placar simples;
+- Lab profundo;
+- Observatório útil;
+- Arquivo memorável;
+- Devlog real;
+- HTML indexável;
+- URLs independentes;
+- estabilidade;
+- mobile;
+- acessibilidade;
+- anúncios conservadores;
+- conteúdo próprio;
+- identidade única.
+
+Pergunta final:
+“Se removermos todos os anúncios e apagarmos a palavra AdSense do projeto,
+esta reformulação ainda é claramente melhor para quem visita?”
+
+Se a resposta não for SIM,
+o redesign falhou.
+
+========================================================================
+58. CHECKLIST PRÉ-NOVA REVISÃO ADSENSE
+========================================================================
+
+[ ] conteúdo substancial
+[ ] sem páginas artificiais
+[ ] publisher-content claro
+[ ] ads.txt correto
+[ ] privacidade/termos/sobre/contato
+[ ] autoria
+[ ] prerender HTML
+[ ] URLs indexáveis
+[ ] sitemap
+[ ] robots
+[ ] canonical
+[ ] sem links quebrados
+[ ] sem tela branca
+[ ] mobile
+[ ] acessibilidade
+[ ] sem mock data
+[ ] sem placeholders
+[ ] consent coerente
+[ ] ads conservadores/desabilitados se apropriado
+[ ] site estável para crawl
+[ ] Search Console revisado
+[ ] revisão humana da copy
+[ ] nenhum AI slop evidente
+
+========================================================================
+59. REGRA FINAL
+========================================================================
+
+A missão não é:
+“fazer o Google aceitar um site de baixo valor.”
+
+A missão é:
+“eliminar as razões reais pelas quais alguém poderia considerar o site de baixo valor.”
+
+Transformar:
+
+um botão + app
+
+em:
+
+um experimento coletivo
++ um jogo
++ um observatório
++ um arquivo histórico
++ um registro de desenvolvimento.
+
+Esse é o Click do Ano a construir.
