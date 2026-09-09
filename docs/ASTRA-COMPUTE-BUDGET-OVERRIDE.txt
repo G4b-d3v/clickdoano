@@ -1,0 +1,234 @@
+CLICK DO ANO — OVERRIDE DE ORÇAMENTO PARA GPT-6 ASTRA ULTRA
+
+STATUS
+======
+Este arquivo TEM PRECEDÊNCIA sobre qualquer instrução de subagentes contida em:
+
+docs/ASTRA-ADSENSE-REFORM-MASTER-PROMPT.txt
+
+Se houver conflito entre os dois documentos, siga ESTE arquivo para quantidade, organização e uso de subagentes.
+
+MOTIVO
+======
+No modo Ultra, subagentes consomem a franquia de uso de forma extremamente agressiva. Muitos subagentes simultâneos podem esgotar a janela de 5h em poucos minutos. O objetivo é maximizar qualidade por crédito consumido e conseguir concluir trabalho real, não maximizar paralelismo.
+
+REGRA PRINCIPAL
+===============
+
+Use normalmente:
+
+- Astra principal;
+- no máximo 2 subagentes ativos.
+
+Preferência absoluta: 2 subagentes, não 3.
+
+Um terceiro subagente só pode existir temporariamente para um problema isolado e difícil que não se encaixe adequadamente nas duas frentes principais.
+
+NUNCA:
+- ter mais de 3 subagentes ativos;
+- permitir que um subagente crie outro subagente;
+- criar agentes separados para cada especialidade;
+- repetir auditorias já concluídas;
+- abrir um novo agente apenas para revisar algo que o Astra principal consegue revisar diretamente.
+
+ESTRUTURA PADRÃO
+================
+
+ASTRA PRINCIPAL — ARQUITETO / INTEGRADOR / META / QA FINAL
+
+Responsável por:
+- ler integralmente o master prompt;
+- auditar o worktree real;
+- manter visão global do projeto;
+- decidir arquitetura;
+- consolidar os relatórios dos dois subagentes;
+- implementar e integrar mudanças principais;
+- resolver conflitos entre propostas;
+- executar testes e build;
+- fazer QA final;
+- atualizar o estado operacional;
+- controlar o orçamento de Ultra.
+
+SUBAGENTE A — PRODUTO / WEB / ADSENSE / CONFIABILIDADE
+
+Agrupe nesta única frente:
+- SEO;
+- crawlability;
+- prerender / SSG / HTML semântico;
+- conteúdo people-first;
+- Home;
+- Arquivo;
+- Observatório;
+- Devlog;
+- Novidades;
+- AdSense e publisher policies;
+- consentimento;
+- UX;
+- design;
+- mobile;
+- acessibilidade;
+- Core Web Vitals;
+- React/Vite;
+- tela branca;
+- stale chunks;
+- vite:preloadError;
+- Error Boundaries;
+- IntersectionObserver/reveal;
+- IndexedDB;
+- recuperação;
+- performance web.
+
+SUBAGENTE B — GAMEPLAY / ENGINE / DADOS
+
+Agrupe nesta única frente:
+- Click Lab;
+- economia;
+- runaway de multiplicadores;
+- auto-rebirth;
+- prestige;
+- automação;
+- simulador;
+- Big Number;
+- save/game state;
+- tempo/offline;
+- Firebase quando afetar gameplay/placar;
+- integridade do contador;
+- presença;
+- arquitetura de backend relevante.
+
+TERCEIRO SUBAGENTE — SOMENTE EMERGENCIAL
+========================================
+
+Exemplos aceitáveis:
+- bug de tela branca difícil de reproduzir;
+- corrupção de save rara;
+- regressão de navegador/build muito específica.
+
+Antes de criá-lo, o Astra principal deve justificar internamente:
+1. por que o problema não cabe no Subagente A ou B;
+2. qual saída concreta ele deve produzir;
+3. por que o custo adicional vale a pena;
+4. quando ele deve ser encerrado.
+
+Assim que entregar a resposta, encerre essa frente.
+
+FORMATO DE SAÍDA DOS SUBAGENTES
+===============================
+
+Cada subagente deve retornar uma síntese compacta com:
+1. problemas confirmados;
+2. evidências no código;
+3. solução recomendada;
+4. arquivos afetados;
+5. riscos e trade-offs;
+6. testes necessários;
+7. prioridade.
+
+Evite relatórios gigantes repetindo todo o repositório.
+
+FLUXO RECOMENDADO
+=================
+
+1. Astra principal audita rapidamente o worktree.
+2. Cria Subagente A e Subagente B com escopos claros.
+3. Recebe as duas sínteses.
+4. Consolida as conclusões.
+5. Escolhe UMA fase de implementação.
+6. Implementa diretamente ou delega UMA tarefa delimitada ao agente apropriado.
+7. Roda testes/build.
+8. Atualiza o estado operacional.
+9. Só então avança para a próxima fase.
+
+Prefira execução sequencial a paralelismo desnecessário.
+
+Não mantenha subagentes trabalhando enquanto o Astra principal executa uma tarefa independente que não depende deles.
+
+MEMÓRIA OPERACIONAL OBRIGATÓRIA
+===============================
+
+Criar e manter:
+
+docs/ASTRA-WORK-STATE.md
+
+Esse arquivo deve registrar de forma curta:
+- estado atual da arquitetura;
+- problemas confirmados;
+- decisões tomadas;
+- arquivos críticos;
+- trabalho concluído;
+- trabalho restante;
+- testes executados;
+- riscos conhecidos;
+- próximo passo exato.
+
+Use esse arquivo para evitar reauditar o projeto inteiro em cada nova sessão Ultra.
+
+REGRA DE ECONOMIA DE RACIOCÍNIO
+===============================
+
+Antes de qualquer nova investigação ampla, pergunte:
+
+“Esta tarefa realmente exige outro subagente/Ultra, ou consigo resolvê-la diretamente a partir do que já sabemos?”
+
+Se o Astra principal puder resolver diretamente, NÃO crie outro subagente.
+
+ORDEM DE FASES PARA CONTROLAR O CONSUMO
+=======================================
+
+Não tente concluir todo o masterplan em uma única sessão Ultra.
+
+FASE PRIORITÁRIA 1 — SITE / ADSENSE / ESTABILIDADE
+
+Entregar primeiro:
+- tela branca/recovery;
+- Error Boundary;
+- stale chunk recovery;
+- HTML/prerender;
+- Home;
+- Arquivo;
+- Observatório;
+- Como funciona;
+- Sobre;
+- FAQ;
+- Devlog;
+- SEO;
+- sitemap;
+- AdSense readiness.
+
+FASE PRIORITÁRIA 2 — CLICK LAB
+
+Depois:
+- simulador;
+- auditoria matemática;
+- economia;
+- automation frontier;
+- Big Number;
+- progressão.
+
+FASE PRIORITÁRIA 3 — INFRAESTRUTURA AVANÇADA
+
+Por último:
+- backend autoritativo do placar;
+- presença;
+- otimizações de escala;
+- sistemas futuros.
+
+REGRA DE PARADA
+===============
+
+Se a franquia Ultra estiver próxima de acabar:
+- NÃO inicie outra frente grande;
+- deixe o projeto compilável e testado;
+- atualize docs/ASTRA-WORK-STATE.md;
+- registre o próximo passo exato;
+- pare.
+
+PRINCÍPIO FINAL
+===============
+
+Maximize QUALIDADE POR CRÉDITO CONSUMIDO.
+
+O uso ideal é:
+Astra principal + 2 subagentes bem escolhidos.
+
+Mais paralelismo não é automaticamente mais inteligência se ele impedir que a implementação seja concluída.
